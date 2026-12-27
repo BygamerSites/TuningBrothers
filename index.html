@@ -961,13 +961,25 @@ function motorBuf(falha){const amp=[.41,.44,.73,1,.3,.43,.86,.5,.2,.47],fase=amp
  let n=0;return gera(2,t=>{const c=t*62%1,forca=1+falha*(Math.sin(TAU*15.5*t)*.6+Math.sin(TAU*31*t+1)*.3);let s=0;for(let h=0;h<amp.length;h++)s+=amp[h]*Math.sin(TAU*62*(h+1)*t+fase[h]);n+=(R()-n)*.25;return Math.tanh(s*.45*forca+n*Math.exp(-c*6)*1.6*forca)})}
 function motorBufAgro(falha){const amp=[.30,.34,.62,1,.42,.55,.95,.62,.30,.52],fase=amp.map(()=>Math.random()*TAU);for(let h=11;h<=34;h++){amp.push(3.2/h/h*4);fase.push(Math.random()*TAU)}
  let n=0;return gera(2,t=>{const c=t*62%1,forca=1+falha*(Math.sin(TAU*15.5*t)*.6+Math.sin(TAU*31*t+1)*.3);let x=0;for(let h=0;h<amp.length;h++)x+=amp[h]*Math.sin(TAU*62*(h+1)*t+fase[h]);n+=(R()-n)*.25;return Math.tanh(x*.62*forca+n*Math.exp(-c*10)*2.1*forca)})}
+// Família derivada da referência V8 (v8-reving.mp3, trecho estável): fundamental ~112 Hz dominante,
+// energia concentrada 80-400 Hz, quase nada acima de 1200 Hz, pulso de disparo irregular (padrão por motor).
+// O buffer antigo concentrava em 250/430 Hz e soava como moto; esta versão é carro: grave denso + ronco borbulhado.
+function motorBufRonco(fb,amp,falha,drv,bd,bg,pat){const a=amp.map(v=>v*(0.92+Math.random()*0.16)),fase=a.map(()=>Math.random()*TAU);let n=0;
+ return gera(2,t=>{const c=t*fb%1;let forca=1+falha*(Math.sin(TAU*fb*.25*t)*.6+Math.sin(TAU*fb*.5*t+1)*.3);if(pat)forca*=1+falha*.45*(pat[Math.floor(t*fb)%pat.length]-1);let x=0;for(let h=0;h<a.length;h++)x+=a[h]*Math.sin(TAU*fb*(h+1)*t+fase[h]);n+=(R()-n)*.25;return Math.tanh(x*drv*forca+n*Math.exp(-c*bd)*bg*forca)})}
 function motorBufGrito(falha){const amp=[.28,.36,.68,1,.48,.62,1,.70,.36,.58],fase=amp.map(()=>Math.random()*TAU);for(let h=11;h<=38;h++){amp.push(3.6/h/h*4);fase.push(Math.random()*TAU)}
  let n=0;return gera(2,t=>{const c=t*62%1,forca=1+falha*(Math.sin(TAU*15.5*t)*.5+Math.sin(TAU*31*t+1)*.25);let x=0;for(let h=0;h<amp.length;h++)x+=amp[h]*Math.sin(TAU*62*(h+1)*t+fase[h]);n+=(R()-n)*.25;return Math.tanh(x*.58*forca+n*Math.exp(-c*7)*1.55*forca)})}
 function carrega(){const lisoB=motorBuf(.15),v8=motorBuf(.7);let z=0;
  // motor do jogador: MESMO sistema dos oponentes (motorBuf pulsante), um buffer por motor com sua falha/afinação
  meu_=canal(lisoB,'lowpass',3800);meu_.grave=filtro('lowshelf',260,meu_.fl);meu_.s.disconnect();meu_.s.connect(meu_.grave);meu_.liso=lisoB;meu_.v8=v8;meu_.atual=lisoB;
- // V10 (5) e F1/V12 (7): um pouco mais de "aaaa"/grito sustentado, mantendo pulso; demais motores seguem agressivos
- meu_.motBuf=[motorBufAgro(.05),motorBufAgro(.22),motorBufAgro(.3),motorBufAgro(.7),motorBufAgro(.5),motorBufGrito(.18),motorBufAgro(.05),motorBufGrito(.12)];
+ // Ronco de carro derivado da referência V8 p/ original, turbos, V8, supercharger e elétrico.
+ // V10 (5) e F1/V12 (7) ficam como o usuário aprovou: um pouco mais de "aaaa"/grito sustentado.
+ const _patV8=[1,.55,1.3,.7,1.15,.6,1.35,.75];
+ meu_.motBuf=[motorBufRonco(62,[.62,1,.78,.5,.62,.35,.3,.28,.24,.3,.2,.22,.16,.12,.09,.07],.18,.45,6,1.6,[1,.8,1.15,.9]),
+  motorBufRonco(72,[.5,1,.7,.45,.6,.3,.28,.3,.22,.28,.18,.2,.14,.1,.08,.06],.3,.42,6,1.5,[1,.75,1.2,.85]),
+  motorBufRonco(66,[.55,1,.7,.5,.7,.3,.3,.28,.3,.26,.2,.3,.16,.12,.09,.07],.35,.44,6,1.55,[1,.7,1.25,.8,1.1,.9]),
+  motorBufRonco(56,[.55,1,.67,.55,.76,.23,.32,.29,.27,.32,.22,.37,.2,.16,.12,.1,.08,.06],.7,.5,6,1.65,_patV8),
+  motorBufRonco(56,[.5,1,.65,.5,.72,.25,.3,.3,.26,.3,.2,.35,.18,.14,.1,.08,.06],.55,.48,6,1.6,_patV8),
+  motorBufGrito(.18),motorBufAgro(.05),motorBufGrito(.12)];
  // pneu: três tons agudos tremidos + atrito
  meu_.pneu=canal(gera(2,t=>{const w=Math.sin(TAU*7*t)*2.5+Math.sin(TAU*13*t);z+=(R()-z)*.4;return Math.sin(TAU*996*t+w)+.45*Math.sin(TAU*1243*t+w*1.3)+.3*Math.sin(TAU*1396*t+w)+z*.7}),'highpass',600);
  const ruido=gera(3,R);
