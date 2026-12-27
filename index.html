@@ -988,8 +988,8 @@ function liga(){if(A){A.state==='suspended'&&A.resume();if(!window.SN_PRONTO)snC
  nitroG=A.createGain();nitroG.gain.value=0;nitroG.connect(geral);assobio=no();osc_=A.createOscillator();osc_.connect(assobio);osc_.start();carrega();snCarrega().catch(()=>{try{window.SN_PRONTO=false}catch(e){}})}
 addEventListener('pointerdown',liga,true);addEventListener('keydown',liga,true);
 // menus: passar o mouse e selecionar
-let ultimo;document.addEventListener('pointerover',e=>{const b=e.target.closest?.('button,input,img');if(b&&b!==ultimo){if(window.SN_OK&&SN_OK.hover)uma('hover',.85,1);else bip(1150,.04,.05)}ultimo=b});
-document.addEventListener('click',e=>{if(e.target.closest?.('button')){if(window.SN_OK&&SN_OK.clique)uma('clique',.95,1);else bip(520,.11,.14,'square',1040)}},true);
+let ultimo,__hovT=0;document.addEventListener('pointerover',e=>{const b=e.target.closest?.('button,input,img');if(b&&b!==ultimo){ultimo=b;const agora=performance.now();if(agora-__hovT>700){__hovT=agora;if(window.SN_OK&&SN_OK.hover)uma('hover',.85,1);else bip(1150,.04,.05)}}});
+let __clkT=0;document.addEventListener('click',e=>{if(e.target.closest?.('button')){const agora=performance.now();if(agora-__clkT<250)return;__clkT=agora;if(window.SN_OK&&SN_OK.clique)uma('clique',.95,1);else bip(520,.11,.14,'square',1040)}},true);
 // cilindros, grave (dB), brilho, giro máximo, afinação (menor = mais grosso)
 const tipo=n=>/l[eé]tric/i.test(n)?{e:1}:/V12/i.test(n)?{br:1.5,max:8800,k:1.22,gr:0}:/V10/i.test(n)?{br:1.4,max:8600,k:1.1,gr:2}:/super/i.test(n)?{br:1,max:6500,k:.7,gr:11,sc:1}:/V8/i.test(n)?{br:.8,max:6200,k:.75,gr:10}:/6/.test(n)?{br:1.1,max:7800,k:.95,gr:4,tb:1}:/turbo/i.test(n)?{br:1.2,max:7200,k:1.12,gr:1,tb:1}:{br:.8,max:6500,k:1,gr:2};
 // stututu + assovio; turbina maior = mais grave e forte
