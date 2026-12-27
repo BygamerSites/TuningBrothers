@@ -1,7 +1,7 @@
 // Modo Realista: sombras, reflexos, texturas e cor de cinema (liga/desliga no botão)
 (()=>{
 let on=localStorage.getItem('realista')==='1',n=0,face_=0;
-const celular=matchMedia('(pointer:coarse)').matches;
+const celular=true; // ajuste leve para todos: celular e PC com vídeo integrado
 // reflexo de estúdio/céu, usado na garagem e no cenário
 const face=i=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
  const d=g.createLinearGradient(0,0,0,128);
@@ -42,16 +42,16 @@ R.render=(cen,c)=>{if(!on||cen!==sc||c!==cam)return render0(cen,c);
  const k=s.camera;if(k.right!==alc){k.left=k.bottom=-alc;k.right=k.top=alc;k.far=150;k.updateProjectionMatrix()}
  sol.intensity=si*1.45;hemi.intensity=hi*.8;
  // sombra atualiza quadro sim, quadro não
- R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=!dirigindo||n%2===0;
+ R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=!dirigindo||n%3===0;
  // reflexo: só uma das 6 faces por vez
- if(dirigindo&&n%(celular?4:2)===1){const v=carro.visible,fundo=sc.background,sombras=R.shadowMap.needsUpdate,antes_=R.getRenderTarget();carro.visible=false;sc.background=sc.fog?sc.fog.color:null;
+ if(dirigindo&&n%6===1){const v=carro.visible,fundo=sc.background,sombras=R.shadowMap.needsUpdate,antes_=R.getRenderTarget();carro.visible=false;sc.background=sc.fog?sc.fog.color:null;
   espelho.position.copy(carro.position);espelho.position.y+=1.2;espelho.updateMatrixWorld(true);R.shadowMap.needsUpdate=false;
   R.setRenderTarget(alvo_,face_);render0(sc,espelho.children[face_]);R.setRenderTarget(antes_);face_=(face_+1)%6;R.shadowMap.needsUpdate=sombras;carro.visible=v;sc.background=fundo}
  render0(cen,c);sol.position.copy(pos);sol.intensity=si;hemi.intensity=hi};
 // chão invisível que só recebe sombra, para o carro na garagem
 const sombra=new T.Mesh(new T.PlaneGeometry(30,9),new T.ShadowMaterial({opacity:.45}));sombra.rotation.x=-Math.PI/2;sombra.position.y=.012;sombra.receiveShadow=true;rua.add(sombra);
 const botoes=[];
-function liga(v){on=v;R.setPixelRatio(Math.min(devicePixelRatio,v?(celular?1.4:1.75):2));size();if(!v)R.shadowMap.autoUpdate=true;localStorage.setItem('realista',v?'1':'0');R.shadowMap.enabled=v;R.shadowMap.type=T.PCFSoftShadowMap;sol.castShadow=v;
+function liga(v){on=v;R.setPixelRatio(v?Math.min(devicePixelRatio,1)*.85:Math.min(devicePixelRatio,2));size();if(!v)R.shadowMap.autoUpdate=true;localStorage.setItem('realista',v?'1':'0');R.shadowMap.enabled=v;R.shadowMap.type=T.PCFSoftShadowMap;sol.castShadow=v;
  R.toneMapping=v?T.ACESFilmicToneMapping:T.NoToneMapping;R.toneMappingExposure=1.25;sombra.visible=v;aplica();
  sc.traverse(m=>{if(m.material)m.material.needsUpdate=true});
  botoes.forEach(b=>b.textContent='Modo Realista: '+(v?'ligado':'desligado'))}
