@@ -843,7 +843,9 @@ const modo0=modo;modo=function(on){modo0(on);if(!on&&at){atual=at.pista;at=null;
 const fim0=telaFinal;telaFinal=function(ok,msg){if(!at)return fim0(ok,msg);pausado=true;const i=at.i;let g=0;
  if(i==null)g=ok?800+H.f*300:150;else if(ok&&i===H.f){g=1500+i*1200;H.f++;sel=Math.min(9,H.f)}H.d+=g;grava();
  telaFim.style.display='flex';telaFim.style.background='#000d';telaFim.innerHTML=`<h1>${ok?'Venceu!':'Perdeu'}</h1><p>${msg}</p><p>${g?'+ R$ '+g:''}</p>`;
- for(const[n,fn]of[['Continuar',()=>modo(false)],['Correr de novo',()=>{larga();consertar()}]])el('button',telaFim,n,()=>{telaFim.style.display='none';pausado=false;fn()})};
+ for(const[n,fn]of[['Continuar',()=>modo(false)],['Correr de novo',()=>{larga();consertar()}]])el('button',telaFim,n,()=>{telaFim.style.display='none';pausado=false;fn()});
+ // HQ do capítulo DEPOIS da corrida (nunca antes de iniciar): escondendo o resultado e tocando a sequência
+ if(i!=null&&window.tocarHQ){telaFim.style.display='none';tocarHQ(i+1,()=>{telaFim.style.display='flex'})}};
 // Ç pula a corrida (conta como vitória)
 addEventListener('keydown',e=>{if(dirigindo&&at&&!festa&&e.key.toLowerCase()==='ç'){menuP.style.display='none';telaFim.style.display='none';telaFinal(true,'Corrida pulada')}});
 
@@ -857,7 +859,7 @@ const ui0=ui;ui=function(){if(!window.HIST)return ui0();
   if(aba_==='corridas'){el('h3',c,'Corrida de grana');el('p',c,NOMES[S.mp||0]+': '+VARS[S.mp||0][S.mv||0]);const im=el('img',c);im.src=foto(S.mp||0,S.mv||0);im.alt='';im.style.width='100%';el('p',c,'Vitória: R$ '+(800+H.f*300)+'. Perdeu: R$ 150.');bt(s,'Correr',()=>corre(null),true)}
   if(aba_==='mapa')[0,1,2,5].forEach(m=>{el('h3',c,NOMES[m]);VARS[m].forEach((n,v)=>bt(linha(),n,()=>{S.mp=m;S.mv=v;aba_='corridas';ui()},(S.mp||0)===m&&(S.mv||0)===v))});
   if(aba_==='chefao'){C.forEach((x,i)=>bt(u,i+1,()=>{sel=i;ui()},sel===i,i>H.f));const x=C[sel];el('h3',c,x[0]+(sel<H.f?' (vencido)':''));el('p',c,x[10]);el('p',c,sel<H.f?'Já vencido.':'Prêmio: R$ '+(1500+sel*1200));
-   bt(s,'Correr',()=>window.tocarHQ?tocarHQ(sel+1,()=>corre(sel)):corre(sel),true);if(window.tocarHQ)bt(s,'Ver HQ',()=>tocarHQ(sel+1,()=>{}))}
+   bt(s,'Correr',()=>corre(sel),true);if(window.tocarHQ)bt(s,'Ver HQ',()=>tocarHQ(sel+1,()=>{}))}
   bt(s,'Menu principal',sairHist)}
  else if(aba==='carro'){c.innerHTML='';
   if(previa){const[m,n]=previa.split(',').map(Number),tem=H.carros[previa],custo=tem||!H.at?0:preco(m,n);el('h3',c,nomeCarro(previa)+(custo?': R$ '+custo:''));el('p',c,'Máxima: '+topo(m,n,0,0)+' km/h de fábrica, '+topo(m,n,99,1)+' km/h com tudo no máximo.');const r=linha();bt(r,'Confirmar',confirma,true,H.d<custo);bt(r,'Cancelar',()=>{cancela();ui()});if(H.d<custo)el('p',c,'Faltam R$ '+(custo-H.d)+'.')}
