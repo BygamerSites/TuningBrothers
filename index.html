@@ -1118,9 +1118,9 @@ if(somP){const s=document.createElement('button');s.textContent=somP.textContent
 b.onclick=()=>{desligada=!desligada;b.textContent=desligada?'♫ Música: desligada':'♫ Música: ligada';b.blur();atualiza()};
 function atualiza(){m.volume=vol/100*(hq?.4:1);const vale=dirigindo&&!hq&&atual!==3,drift=dirigindo&&!hq&&atual===3;
  if(driftou&&!dirigindo)proximaD();if(drift)driftou=true;else if(!dirigindo)driftou=false;
- if(liberado&&drift&&!pausado&&!desligada){if(dr.paused&&performance.now()-(__drT||0)>2500){__drT=performance.now();const _pr=dr.play();if(_pr&&_pr.catch)_pr.catch(()=>{__drT=0})}}else if(!dr.paused)dr.pause();
+ if(liberado&&drift&&!pausado&&!desligada){if(dr.paused)dr.play().catch(()=>{})}else if(!dr.paused)dr.pause();
  if(correndo&&!vale&&!dirigindo)proxima();if(vale)correndo=true;else if(!dirigindo)correndo=false;
- if(liberado&&vale&&!pausado&&!desligada){if(r.paused&&performance.now()-(__rT||0)>2500){__rT=performance.now();const _pr=r.play();if(_pr&&_pr.catch)_pr.catch(()=>{__rT=0})}}else if(!r.paused)r.pause();cfg.style.display=dirigindo||hq?'none':'flex';if(dirigindo||hq)abrir(false);if(liberado&&(!dirigindo||hq)&&!desligada){if(m.paused&&performance.now()-(__mT||0)>2500){__mT=performance.now();const _pr=m.play();if(_pr&&_pr.catch)_pr.catch(()=>{__mT=0})}}else if(!m.paused)m.pause()}
+ if(liberado&&vale&&!pausado&&!desligada){if(r.paused)r.play().catch(()=>{})}else if(!r.paused)r.pause();cfg.style.display=dirigindo||hq?'none':'flex';if(dirigindo||hq)abrir(false);if(liberado&&(!dirigindo||hq)&&!desligada){if(m.paused)m.play().catch(()=>{})}else if(!m.paused)m.pause()}
 for(const e of['pointerdown','keydown'])addEventListener(e,()=>{liberado=true;atualiza()},true);
 if(window.tocarHQ){const hq0=window.tocarHQ;window.tocarHQ=(k,depois)=>{hq=true;atualiza();hq0(k,()=>{hq=false;depois()})}}
 setInterval(atualiza,200);// volume editável: controle nos menus e na pausa, salvo no navegador
@@ -1136,7 +1136,7 @@ const saidas=[];
 const efeitos=v=>{fx=v;window.volFx=v/100;if(window.ganhoFx)window.ganhoFx.gain.value=v/100;saidas.forEach(c=>{c.i.value=v;c.t.textContent='Outros sons: '+v+'%'});try{localStorage.setItem('volFx',v)}catch(e){}};
 for(const[pai,css]of[[caixa,'color:#fff;font:14px sans-serif'],[menuP,'color:#fff;font:14px sans-serif;padding:6px']]){const d=document.createElement('label'),t=document.createElement('span'),i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.step=5;i.oninput=()=>efeitos(+i.value);i.onchange=()=>i.blur();d.style.cssText='display:flex;flex-direction:column;gap:4px;'+css;d.append(t,i);pai.appendChild(d);saidas.push({i,t})}
 efeitos(fx);
-let ac_;const reforco=()=>{if(ac_){ac_.resume();return}ac_=new(window.AudioContext||window.webkitAudioContext)();const lim=ac_.createDynamicsCompressor(),g=ac_.createGain();lim.threshold.value=-3;lim.ratio.value=12;g.gain.value=1.8;g.connect(lim).connect(ac_.destination);[m,r,dr].forEach(a=>ac_.createMediaElementSource(a).connect(g))};
+let ac_;const reforco=()=>{}; /* musicas NAO passam pelo WebAudio: tocam direto, sem risco de ficarem mudas */
 addEventListener('pointerdown',reforco,true);addEventListener('keydown',reforco,true);
 volume(vol);
 window.musicaMenu=m;window.musicaCorrida=r;window.musicaDrift=dr})();
