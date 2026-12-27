@@ -988,8 +988,8 @@ function liga(){if(A){A.state==='suspended'&&A.resume();if(!window.SN_PRONTO)snC
  nitroG=A.createGain();nitroG.gain.value=0;nitroG.connect(geral);assobio=no();osc_=A.createOscillator();osc_.connect(assobio);osc_.start();carrega();snCarrega().catch(()=>{try{window.SN_PRONTO=false}catch(e){}})}
 addEventListener('pointerdown',liga,true);addEventListener('keydown',liga,true);
 // menus: passar o mouse e selecionar
-let ultimo,__hovT=0;document.addEventListener('pointerover',e=>{const b=e.target.closest?.('button,input,img');if(b&&b!==ultimo){ultimo=b;const agora=performance.now();if(agora-__hovT>1500){__hovT=agora;bip(1150,.04,.05)}}});
-let __clkT=0;document.addEventListener('click',e=>{if(e.target.closest?.('button')){const agora=performance.now();if(agora-__clkT<250)return;__clkT=agora;if(window.SN_OK&&SN_OK.clique)uma('clique',.95,1);else bip(520,.11,.14,'square',1040)}},true);
+/* sons de hover/clique de menu desativados */
+
 // cilindros, grave (dB), brilho, giro máximo, afinação (menor = mais grosso)
 const tipo=n=>/l[eé]tric/i.test(n)?{e:1}:/V12/i.test(n)?{br:1.5,max:8800,k:1.22,gr:0}:/V10/i.test(n)?{br:1.4,max:8600,k:1.1,gr:2}:/super/i.test(n)?{br:1,max:6500,k:.7,gr:11,sc:1}:/V8/i.test(n)?{br:.8,max:6200,k:.75,gr:10}:/6/.test(n)?{br:1.1,max:7800,k:.95,gr:4,tb:1}:/turbo/i.test(n)?{br:1.2,max:7200,k:1.12,gr:1,tb:1}:{br:.8,max:6500,k:1,gr:2};
 // stututu + assovio; turbina maior = mais grave e forte
@@ -1010,7 +1010,7 @@ function acende(cor){matHalo.color.set(cor);matNucleo.color.set(cor).lerp(new T.
 function pipoco(){const cor=S.corPipoco||'#ff6a00';acende(cor);clarao=6;chama([cor,cor,0xfff0a0],14,.3,9);uma(SN_OK['pipoco-escape']?'pipoco-escape':'pop',.9,.9+Math.random()*.2);setTimeout(()=>{if(dirigindo&&!pausado){chama([cor],8,.22,7);uma(SN_OK['pipoco-escape']?'pipoco-escape':'pop',.6,1.25)}},90)}
 let nitro0=100;
 setInterval(()=>{if(!A||!meu_||!rivais.length)return;const on=dirigindo&&!pausado&&!mudo,c=meu_;
- if(!on){jato.visible=brilho.visible=boom.visible=false;luzX.intensity=0;luzF.intensity=0;poe(nitroG.gain,0);for(const x of[c,c.ar,c.nitro,c.terra,c.pneu,c.chuva,c.agua,c.fogo,...rivais])poe(x.g.gain,0);poe(assobio.gain,0);vel0=0;fx0=null;return}
+ if(!on){jato.visible=brilho.visible=boom.visible=false;luzX.intensity=0;luzF.intensity=0;poe(nitroG.gain,0);for(const x of[c,c.ar,c.nitro,c.terra,c.pneu,c.chuva,c.agua,c.fogo,...rivais])poe(x.g.gain,0);poe(assobio.gain,0);try{if(snCanais){snCanais.motores.forEach(mc=>mc&&poe(mc.g.gain,0,.05));snCanais.spool.forEach(mc=>mc&&poe(mc.g.gain,0,.05));for(const k of['pneu','nitro','terra','chuva','agua','fogo'])if(snCanais[k])poe(snCanais[k].g.gain,0,.05)}}catch(e){}vel0=0;fx0=null;return}
  const m=S.f1?{br:1.8,max:12500,k:1.4,gr:0}:tipo(motores[S.motor][0]),[a,V]=motor(),topo=a/(a/V+.04),v=Math.abs(vel),u=Math.min(1,v/topo),kmh=v*3.6,t=A.currentTime;
  const acel=!festa&&!!(tecla.w||tecla.arrowup||window.gpAc>.1),freia=!!(tecla.s||tecla.arrowdown||window.gpAc<-.1),tam=Math.max(window.HIST&&S.up?.turbo||0,1),temTurbo=m.tb||(window.HIST&&S.up?.turbo&&!m.e);
  if(m.e){osc_.type='sine';poe(osc_.frequency,200+u*1800);poe(assobio.gain,.02+u*.08);poe(c.g.gain,0)}
