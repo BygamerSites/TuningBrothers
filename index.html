@@ -233,7 +233,7 @@ function montar(){
  if(S.neon.chao){for(const z of[-.82,.82])neons.push(bx(g,'neonchao',1.9,.035,.05,0,.21,z));
   const cv=document.createElement('canvas');cv.width=cv.height=128;const c=cv.getContext('2d'),gd=c.createRadialGradient(64,64,5,64,64,64);gd.addColorStop(0,'#fff');gd.addColorStop(1,'#000');c.fillStyle=gd;c.fillRect(0,0,128,128);
   const m=mesh(g,new T.PlaneGeometry(6,3.6,12,6),'neonchao',0,.02,0,{map:new T.CanvasTexture(cv),transparent:true,blending:T.AdditiveBlending,depthWrite:false});m.rotation.x=-Math.PI/2;m.userData.chao=1;neons.push(m)}
- if(S.ade)envelopar(g);
+ if(S.ade||S.dec)envelopar(g);
  g.children.forEach(o=>{if(!o.userData.roda&&!o.userData.chao)o.position.y+=.36*(S.tam-1)-S.alt});
  recolor()}
 // cores do chão e do céu vêm do tema do mapa escolhido: [asfalto, faixa, calçada, céu em cima, céu embaixo]
@@ -813,7 +813,7 @@ const grava=()=>{if(H.inf)H.d=999999999;if(window.HIST&&H.at&&!previa)H.carros[H
 const nomeCarro=k=>{const[m,n]=k.split(',');return marcas[m][0]+' '+(+n+1)};
 // preço próprio de cada carro
 const preco=(m,n)=>Math.round([160,180,200,300,330,290,310,300,370][m]*(1+.17*n)*(n+1)*(n+2)*4/100)*100+m*100;
-function novoCarro(m,n){const c=JSON.parse(JSON.stringify(livre));Object.assign(c,{marca:m,nivel:n,motor:0,motores:[0],up:{turbo:0,pneu:0,susp:0},roda:1,capo:1,teto:1,aero:0,saia:1,kit:0,diant:1,tras:1,ade:0,alt:0,tam:1,larg:1,noite:false,var:0});
+function novoCarro(m,n){const c=JSON.parse(JSON.stringify(livre));Object.assign(c,{marca:m,nivel:n,motor:0,motores:[0],up:{turbo:0,pneu:0,susp:0},roda:1,capo:1,teto:1,aero:0,saia:1,kit:0,diant:1,tras:1,ade:0,alt:0,tam:1,larg:1,noite:false,var:0});delete c.dec;
  for(const k of['lataria','capo','teto','dianteira','traseira','retrovisor'])c.cor[k]={a:'#b9bfcc',b:'#00e5ff',g:false,d:'x'};for(const k in c.neon)c.neon[k]=false;return c}
 function corre(cap){const back={pista:atual};at={i:cap,...back};tela(0);
  S.var=cap==null?(S.mv||0):0;
@@ -1185,6 +1185,7 @@ const minimapa0=minimapa;minimapa=function(t){minimapa0(t);
  for(const q of l){mini.beginPath();mini.arc(mm(q.x),mz(q.z),7,0,7);mini.fill();mini.stroke()}};
 })();
 </script>
+<script src="adesivos.js"></script>
 <script src="online.js"></script>
 <script src="realista.js"></script>
 </body></html>
