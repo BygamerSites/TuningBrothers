@@ -77,6 +77,7 @@ function lobby(){const p=pagina('Sala de espera'),c=sala.cfg;
  else escolha(p,'Voltas',[1,2,3,5,7,10].map(n=>[n,n]),c.voltas,v=>muda('voltas',+v),off);
  escolha(p,'Tempo máximo',[[2,'2 min'],[3,'3 min'],[5,'5 min'],[10,'10 min'],[20,'20 min']],c.limite,v=>muda('limite',+v),off);
  escolha(p,'Colisão entre jogadores',[[1,'Ligada'],[0,'Desligada']],+c.colisao,v=>muda('colisao',v==='1'),off);
+ if(!drift&&c.pista<2)E('p',p,'Nesta pista o pneu gasta. Pare no PIT para trocar.');
  if(host)E('button',p,sala.jogadores.length<2?'Esperando outro jogador…':'Iniciar corrida',()=>{sala.correndo=true;todos({t:'largar',sala});largar()},'p').disabled=sala.jogadores.length<2;
  else E('p',p,'Esperando o dono iniciar…');
  E('button',p,'Sair da sala',()=>sair())}
@@ -102,18 +103,18 @@ function acaba(explodiu){if(!R_||R_.fim)return;R_.fim=true;carro.visible=false;
 const progresso=()=>R_.cfg.modo==='drift'?pontos|0:prog|0;
 function terminou(m){if(!R_)return;R_.res[m.id]=m;confere()}
 function confere(){if(host&&R_&&sala.jogadores.every(j=>R_.res[j.id]))fecha()}
-function fecha(){const lista=sala.jogadores.map(j=>{const r=R_.res[j.id]||{},o=R_.outros[j.id];return{nome:j.nome,carro:j.nomeCarro,tempo:r.tempo??null,pr:r.pr??(j.id==='h'?progresso():o?.pr||0),explodiu:!!r.explodiu}})
+function fecha(){const lista=sala.jogadores.map(j=>{const r=R_.res[j.id]||{},o=R_.outros[j.id];return{nome:j.nome,carro:j.nomeCarro,tempo:r.tempo??null,pr:r.pr??(j.id==='h'?progresso():o?.pr||0),explodiu:r.explodiu||false}})
   .sort((a,b)=>(a.tempo??1e9)-(b.tempo??1e9)||b.pr-a.pr);
  sala.correndo=false;todos({t:'res',lista});podio(lista);todos({t:'sala',sala})}
 function volta(){if(!R_)return;clearInterval(R_.relogio);Object.keys(R_.outros).forEach(tira);R_.botao?.remove();R_=null;window.ON=null;esconde(false);carro.visible=true;window.HIST=antes.hist;modo(false);
  S=antes.S;atual=antes.atual;montado='';montar();ui();tela(2)}
 function podio(lista){volta();const p=pagina('Resultado'),pod=E('div',p,null,null,'pod');
  [1,0,2].forEach(i=>{const r=lista[i];if(!r)return;const b=E('div',pod,`${i+1}º ${r.nome}`);b.style.height=[130,100,80][i]+'px'});
- lista.forEach((r,i)=>E('div',p,`${i+1}º ${r.nome} (${r.carro}): ${r.tempo!=null?tempoTxt(r.tempo):r.explodiu?'carro explodiu':'não terminou'}`));
+ lista.forEach((r,i)=>E('div',p,`${i+1}º ${r.nome} (${r.carro}): ${r.tempo!=null?tempoTxt(r.tempo):r.explodiu==='pneu'?'pneus estourados':r.explodiu?'carro explodiu':'não terminou'}`));
  E('button',p,'Voltar para a sala',lobby,'p');E('button',p,'Sair da sala',()=>sair())}
 
 const API={
- quadro(){const r=R_;if(!r)return;const c=r.cfg,agora=performance.now(),N=pista.N;pneu=100;
+ quadro(){const r=R_;if(!r)return;const c=r.cfg,agora=performance.now(),N=pista.N;
   transito.forEach(q=>q.g.visible=false);
   if(tempo>=0&&!r.inicio)r.inicio=agora;
   for(const o of Object.values(r.outros)){if(!o.g.visible)continue;const k=.25;o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k;o.z+=(o.tz-o.z)*k;o.a+=Math.atan2(Math.sin(o.ta-o.a),Math.cos(o.ta-o.a))*k;
@@ -131,7 +132,7 @@ const API={
   hud.textContent=(tempo<0?Math.ceil(-tempo)+'… ':'')+txt+'  '+tempoTxt(resta).split('.')[0]}};
 
 const fimJogo=fim;fim=function(ok,msg){if(!R_)return fimJogo(ok,msg);
- if(/destru/.test(msg))acaba(true);else if(/caiu/.test(msg)){const q=pista.P[idx],n=pista.P[(idx+1)%pista.N];poeCarro(q.x,q.z,Math.atan2(-(n.z-q.z),n.x-q.x))}};
+ if(/destru/.test(msg))acaba(true);else if(/estour/.test(msg))acaba('pneu');else if(/caiu/.test(msg)){const q=pista.P[idx],n=pista.P[(idx+1)%pista.N];poeCarro(q.x,q.z,Math.atan2(-(n.z-q.z),n.x-q.x))}};
 function sair(msg){const p=peer;peer=null;conn=null;conns={};sala=null;host=false;if(R_)volta();p?.destroy();inicio(msg)}
 function fechar(){d.hidden=true;tela(2)}
 const sairB=document.createElement('button');sairB.textContent='Sair da sala';sairB.style.display='none';sairB.onclick=()=>{pausa(false);sair()};menuP.appendChild(sairB);
