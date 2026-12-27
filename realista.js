@@ -1,0 +1,55 @@
+// Modo Realista: sombras, reflexos, texturas e cor de cinema (liga/desliga no botão)
+(()=>{
+let on=localStorage.getItem('realista')==='1',n=0;
+// reflexo de estúdio/céu, usado na garagem e no cenário
+const face=i=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+ const d=g.createLinearGradient(0,0,0,128);
+ if(i===2){g.fillStyle='#9fc4f0';g.fillRect(0,0,128,128)}else if(i===3){g.fillStyle='#35332f';g.fillRect(0,0,128,128)}
+ else{d.addColorStop(0,'#8fb6e8');d.addColorStop(.5,'#eef2f6');d.addColorStop(.52,'#6a655e');d.addColorStop(1,'#2a2825');g.fillStyle=d;g.fillRect(0,0,128,128)}
+ g.fillStyle='#fff';if(i===2){g.fillRect(20,30,88,16);g.fillRect(20,82,88,16)}else if(i!==3)g.fillRect(24,26,80,8);return c};
+const estudio=new T.CubeTexture([0,1,2,3,4,5].map(face));estudio.needsUpdate=true;
+// reflexo ao vivo do cenário no seu carro
+const alvo_=new T.WebGLCubeRenderTarget(128),espelho=new T.CubeCamera(1,500,alvo_);
+function textura(base,var_,pedras,rep){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),im=g.createImageData(256,256);
+ for(let i=0;i<im.data.length;i+=4){const v=base+(Math.random()-.5)*var_+(Math.random()<pedras?45:0);im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}
+ g.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=R.capabilities.getMaxAnisotropy();return t}
+const asfalto=textura(215,70,.04,1),solo=textura(205,100,.01,1);
+function uvChao(m){const g=m.geometry;if(g.userData.uvReal)return;g.userData.uvReal=1;m.updateMatrixWorld(true);const p=g.attributes.position,v=new T.Vector3(),uv=[];
+ for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);uv.push(v.x/7,v.z/7)}g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))}
+function aplica(){const meus=new Set();carro?.traverse(o=>meus.add(o));
+ sc.traverse(m=>{if(!m.isMesh)return;const a=m.material;if(!a||!(a.isMeshPhongMaterial||a.isMeshLambertMaterial))return;
+  const o=a.userData.o||(a.userData.o={map:a.map,env:a.envMap,r:a.reflectivity,c:a.combine,s:a.shininess});
+  const k=m.userData.k,g=m.geometry;let env=o.env,r=o.r,mapa_=o.map;
+  if(on){
+   const brilho={vidro:.55,roda:.6,lataria:.25,capo:.25,teto:.25,dianteira:.22,traseira:.22,kit:.2,saia:.15,aerofolio:.2,retrovisor:.3}[k];
+   const piso=m.parent===cena&&!m.isInstancedMesh;
+   const estrada=k==='rua'||(piso&&g.type==='BufferGeometry'&&g.index&&!g.attributes.color);
+   const terra=piso&&g.parameters?.width>1000;
+   if(brilho){env=meus.has(m)&&dirigindo?alvo_.texture:estudio;r=brilho;a.combine=T.MixOperation;if(a.isMeshPhongMaterial)a.shininess=160}
+   if(estrada||terra){uvChao(m);mapa_=estrada?asfalto:solo;if(estrada){env=estudio;r=.07;a.combine=T.MixOperation}}
+  }else{a.combine=o.c;if(o.s!=null)a.shininess=o.s}
+  const muda=a.envMap!==env||a.map!==mapa_||m.userData.real!==on;
+  a.envMap=env;a.reflectivity=r;a.map=mapa_;m.userData.real=on;
+  m.castShadow=on&&!a.transparent&&k!=='rua';m.receiveShadow=on;
+  if(muda)a.needsUpdate=true})}
+sc.add(sol.target);const s=sol.shadow;s.mapSize.set(2048,2048);s.bias=-.0004;s.normalBias=.04;
+const render0=R.render.bind(R);
+R.render=(cen,c)=>{if(!on||cen!==sc||c!==cam)return render0(cen,c);
+ if(n++%20===0)aplica();
+ const pos=sol.position.clone(),si=sol.intensity,hi=hemi.intensity,alc=dirigindo?45:7;
+ sol.target.position.copy(carro.position);sol.position.copy(pos).normalize().multiplyScalar(60).add(carro.position);
+ const k=s.camera;if(k.right!==alc){k.left=k.bottom=-alc;k.right=k.top=alc;k.far=150;k.updateProjectionMatrix()}
+ sol.intensity=si*1.45;hemi.intensity=hi*.8;
+ if(dirigindo&&n%6===0){const v=carro.visible,fundo=sc.background;carro.visible=false;sc.background=sc.fog?sc.fog.color:null;espelho.position.copy(carro.position);espelho.position.y+=1.2;
+  R.shadowMap.autoUpdate=false;espelho.update(R,sc);R.shadowMap.autoUpdate=true;carro.visible=v;sc.background=fundo}
+ render0(cen,c);sol.position.copy(pos);sol.intensity=si;hemi.intensity=hi};
+// chão invisível que só recebe sombra, para o carro na garagem
+const sombra=new T.Mesh(new T.PlaneGeometry(30,9),new T.ShadowMaterial({opacity:.45}));sombra.rotation.x=-Math.PI/2;sombra.position.y=.012;sombra.receiveShadow=true;rua.add(sombra);
+const botoes=[];
+function liga(v){on=v;localStorage.setItem('realista',v?'1':'0');R.shadowMap.enabled=v;R.shadowMap.type=T.PCFSoftShadowMap;sol.castShadow=v;
+ R.toneMapping=v?T.ACESFilmicToneMapping:T.NoToneMapping;R.toneMappingExposure=1.25;sombra.visible=v;aplica();
+ sc.traverse(m=>{if(m.material)m.material.needsUpdate=true});
+ botoes.forEach(b=>b.textContent='Modo Realista: '+(v?'ligado':'desligado'))}
+for(const pai of[$('m1'),menuP]){const b=document.createElement('button');b.onclick=()=>{liga(!on);b.blur()};pai.appendChild(b);botoes.push(b)}
+liga(on);
+})();
