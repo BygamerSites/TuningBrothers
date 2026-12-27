@@ -1052,7 +1052,7 @@ setInterval(()=>{if(!A||!meu_||!rivais.length)return;const on=dirigindo&&!pausad
  // pneu: drift, derrapagem, freada e arrancada
  const der=Math.abs(Math.atan2(Math.sin(deriva-ang),Math.cos(deriva-ang))),q=Math.min(der,Math.PI-der);
  let canta=kmh>25?Math.max(0,q-.08)*1.8:0;if(kmh>40&&(freia||tecla[' ']))canta=Math.max(canta,.4);if(acel&&kmh>1&&kmh<25&&motores[S.motor][1]>1.4)canta=.35;
- poe(c.pneu.g.gain,festa&&festa.tipo==='pneu'?.9:Math.min(1.15,(v>1?.42:0)+canta*1.7));poe(c.pneu.s.playbackRate,.9+Math.min(.3,kmh/900)+Math.sin(t*9)*.03);
+ poe(c.pneu.g.gain,festa&&festa.tipo==='pneu'?1.4:Math.min(2.2,(v>1?.85:0)+canta*3));poe(c.pneu.s.playbackRate,.9+Math.min(.3,kmh/900)+Math.sin(t*9)*.03);
  // terra: no rally ou quando sai da pista
  const naTerra=atual===2||(atual!==4&&Math.abs(meuLat)>pista.hw),roda_=naTerra&&v>1&&!festa;
  poe(c.terra.g.gain,roda_?Math.min(1,.25+kmh/110+canta):0,.08);poe(c.terra.s.playbackRate,.7+Math.min(.8,kmh/160),.1);
@@ -1085,7 +1085,7 @@ setInterval(()=>{if(!A||!meu_||!rivais.length)return;const on=dirigindo&&!pausad
     const nvT=snTrocaNivel();
     if(temTurbo&&snCanais.spool[nvT]&&!m.e){poe(snCanais.spool[nvT].g.gain,Math.min(.015,boost*boost*.015),.08);poe(snCanais.spool[nvT].s.playbackRate,.8+boost*.7,.1)}
     else if(snCanais.spool[nvT])poe(snCanais.spool[nvT].g.gain,0,.12);
-    if(snCanais.pneu){const gP=(naTerra||(festa&&festa.tipo==='pneu'))?0:Math.min(1.15,(v>1?.55:0)+canta*1.5);poe(snCanais.pneu.g.gain,gP,.06);if(gP>0)poe(c.pneu.g.gain,0,.08);poe(snCanais.pneu.s.playbackRate,.85+Math.min(.35,kmh/700),.1)}
+    if(snCanais.pneu){const gP=(naTerra||(festa&&festa.tipo==='pneu'))?0:Math.min(2.4,(v>1?1.1:0)+canta*2.6);poe(snCanais.pneu.g.gain,gP,.06);if(gP>0)poe(c.pneu.g.gain,0,.08);poe(snCanais.pneu.s.playbackRate,.85+Math.min(.35,kmh/700),.1)}
     if(snCanais.terra)poe(snCanais.terra.g.gain,roda_?Math.min(.9,.2+kmh/130):0,.1);
     if(snCanais.chuva)poe(snCanais.chuva.g.gain,(window.chuvaObj&&window.chuvaObj.visible)?.22:0,.3);
     if(snCanais.agua)poe(snCanais.agua.g.gain,agua?.45:0,.15);
