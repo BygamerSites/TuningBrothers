@@ -915,7 +915,7 @@ toca(0);raf=requestAnimationFrame(desenha)}})();
 <script>
 // ===== SONS: gravações + efeitos sintetizados =====
 (()=>{
-let nitroG,A,saida,meu_,S_={},osc_,assobio,marcha=0,boost=0,acel0=false,corte=0,mudo=false,vel0=0,dano0=0,bat=0,fx0=null,cont=0,rivais=[];
+let nitroG,A,saida,meu_,S_={},osc_,assobio,marcha=0,boost=0,acel0=false,corte=0,mudo=false,vel0=0,dano0=0,bat=0,fx0=null,cont=0,rivais=[],roncoArr=0,acelT=0;
 const poe=(p,v,t=.05)=>p.setTargetAtTime(v,A.currentTime,t);
 const no=(v=0,d=saida)=>{const g=A.createGain();g.gain.value=v;g.connect(d);return g};
 const filtro=(tipo,f,d)=>{const b=A.createBiquadFilter();b.type=tipo;b.frequency.value=f;b.connect(d);return b};
@@ -1015,15 +1015,21 @@ setInterval(()=>{if(!A||!meu_||!rivais.length)return;const on=dirigindo&&!pausad
  const acel=!festa&&!!(tecla.w||tecla.arrowup||window.gpAc>.1),freia=!!(tecla.s||tecla.arrowdown||window.gpAc<-.1),tam=Math.max(window.HIST&&S.up?.turbo||0,1),temTurbo=m.tb||(window.HIST&&S.up?.turbo&&!m.e);
  if(m.e){osc_.type='sine';poe(osc_.frequency,200+u*1800);poe(assobio.gain,.02+u*.08);poe(c.g.gain,0)}
  else{const g=Math.min(4,u*5|0);if(g!==marcha){if(g>marcha){corte=t+.16;if(!S.semPipoco&&v>6)pipoco();if(temTurbo&&acel&&boost>.4){boost=.35;try{const _ag=performance.now();if(!window.__stutuT||_ag-window.__stutuT>700){window.__stutuT=_ag;uma('troca-marcha'+Math.max(1,Math.min(3,tam|0)),.9,1)}}catch(e){}}}marcha=g}
-  const d=Math.min(1,u*5-g),base=g?.4:0,giro=u<.01?(acel?.55:0):base+(1-base)*d;
+  const d=Math.min(1,u*5-g),base=g?.4:0,giro=Math.max(u<.01?(acel?.55:0):base+(1-base)*d,roncoArr);
   const b=m.gr>=10?c.v8:c.liso;if(c.atual!==b){c.s.stop();c.s=roda(b,c.grave);c.atual=b}
   poe(c.s.playbackRate,m.k*(.7+giro*1.9),.06);poe(c.fl.frequency,(900+giro*3500+(acel?2000:0))*m.br);poe(c.grave.gain,m.gr);
-  poe(c.g.gain,t<corte?.15:acel?.75:.4,.04);
+  poe(c.g.gain,t<corte?.15:(acel?.75:.4)+roncoArr*.5,.04);
   const carga=acel&&v>9&&tempo>2?Math.min(1,(v-9)/18):0;boost+=(carga-boost)*(carga>boost?.025:.15);
   osc_.type=m.sc?'triangle':'sine';
   if(temTurbo){poe(osc_.frequency,(1600+boost*3800)*(1.12-tam*.14));poe(assobio.gain,boost*boost*.0015);poe(c.ar.g.gain,0);if(acel0&&!acel&&boost>.25){sopro(tam);boost=0}}
   else if(m.sc){poe(osc_.frequency,500+giro*2600);poe(assobio.gain,acel?.06:.02)}else poe(assobio.gain,0)}
  acel0=acel;
+ // ronco de arrancada: segurando o acelerador parado/baixa velocidade, o giro sobe e ronca; soltando, cai
+ acelT=acel?acelT+0.033:0;
+ const arranca=acel&&v<2.2&&!m.e;
+ const alvoArr=arranca?Math.min(1,.35+acelT*.85):0;
+ roncoArr+=(alvoArr-roncoArr)*(alvoArr>roncoArr?.11:.06);
+ if(roncoArr<.003)roncoArr=0;
  // pneu: drift, derrapagem, freada e arrancada
  const der=Math.abs(Math.atan2(Math.sin(deriva-ang),Math.cos(deriva-ang))),q=Math.min(der,Math.PI-der);
  let canta=kmh>25?Math.max(0,q-.08)*1.8:0;if(kmh>40&&(freia||tecla[' ']))canta=Math.max(canta,.4);if(acel&&kmh>1&&kmh<25&&motores[S.motor][1]>1.4)canta=.35;
@@ -1053,8 +1059,8 @@ setInterval(()=>{if(!A||!meu_||!rivais.length)return;const on=dirigindo&&!pausad
   if(window.SN_PRONTO){snLigaLoops();
    if(snCanais){
     const idxM=snMotorIdx(),mCan=snCanais.motores[idxM];
-    const gg=Math.min(4,Math.floor(Math.min(1,u)*5)),gd=Math.min(1,Math.min(1,u)*5-gg),giroReal=u<.01?(acel?.55:0):(gg?.4:0)+(gg?.6:1)*gd;
-    if(mCan&&!m.e){poe(c.g.gain,0,.05);snCanais.motores.forEach((mc,i)=>{if(mc)poe(mc.g.gain,i===idxM?(acel?1.08:.72)*(.85+giroReal*.45):0,.06)});const taxaM=(m.k||1)*(.55+giroReal*2.1);poe(mCan.s.playbackRate,taxaM,.05);try{window.__snDbg={giro:giroReal,marcha:gg,taxa:taxaM,u:u,vel:kmh,usa:!!usa,temTurbo:!!temTurbo,boost:boost}}catch(e){}}
+    const gg=Math.min(4,Math.floor(Math.min(1,u)*5)),gd=Math.min(1,Math.min(1,u)*5-gg),giroReal=Math.max(u<.01?(acel?.55:0):(gg?.4:0)+(gg?.6:1)*gd,roncoArr);
+    if(mCan&&!m.e){poe(c.g.gain,0,.05);snCanais.motores.forEach((mc,i)=>{if(mc)poe(mc.g.gain,i===idxM?(acel?1.08:.72)*(.85+giroReal*.45)+roncoArr*.55:0,.06)});const taxaM=(m.k||1)*(.55+giroReal*2.1);poe(mCan.s.playbackRate,taxaM,.05);try{window.__snDbg={giro:giroReal,marcha:gg,taxa:taxaM,u:u,vel:kmh,usa:!!usa,temTurbo:!!temTurbo,boost:boost}}catch(e){}}
     else if(!m.e){poe(c.s.playbackRate,(m.k||1)*(.7+giroReal*1.9),.06);poe(c.g.gain,t<corte?.15:acel?.75:.4,.04);try{window.__snDbg={giro:giroReal,marcha:gg,taxa:(m.k||1)*(.7+giroReal*1.9),u:u,vel:kmh,sintetizado:1,usa:!!usa,temTurbo:!!temTurbo,boost:boost}}catch(e){}}
     else{snCanais.motores.forEach(mc=>mc&&poe(mc.g.gain,0,.1));if(m.e&&mCan)poe(mCan.g.gain,.3,.1)}
     const nvT=snTrocaNivel();
