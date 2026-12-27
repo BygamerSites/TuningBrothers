@@ -993,7 +993,7 @@ document.addEventListener('click',e=>{try{const b=e.target&&e.target.closest?e.t
 // cilindros, grave (dB), brilho, giro máximo, afinação (menor = mais grosso)
 const tipo=n=>/l[eé]tric/i.test(n)?{e:1}:/V12/i.test(n)?{br:1.5,max:8800,k:1.22,gr:0}:/V10/i.test(n)?{br:1.4,max:8600,k:1.1,gr:2}:/super/i.test(n)?{br:1,max:6500,k:.7,gr:11,sc:1}:/V8/i.test(n)?{br:.8,max:6200,k:.75,gr:10}:/6/.test(n)?{br:1.1,max:7800,k:.95,gr:4,tb:1}:/turbo/i.test(n)?{br:1.2,max:7200,k:1.12,gr:1,tb:1}:{br:.8,max:6500,k:1,gr:2};
 // stututu + assovio; turbina maior = mais grave e forte
-function sopro(t){try{const n=Math.max(1,Math.min(3,(t|0)||1));if(SN_OK['flutter'+n])uma('flutter'+n,1.15,1);else uma('turbo',1.05,1.05-t*.1)}catch(e){try{uma('turbo',.95,1)}catch(_){}}}
+function sopro(t){try{const n=Math.max(1,Math.min(3,(t|0)||1));if(SN_OK['flutter'+n])uma('flutter'+n,.95,1);else uma('turbo',1.05,1.05-t*.1)}catch(e){try{uma('turbo',.95,1)}catch(_){}}}
 // fogo saindo pela traseira
 function chama(cores,n,tam,forca){const fx=Math.cos(ang),fz=-Math.sin(ang);for(let i=0;i<n;i++){const l=i%2?.55:-.55,a=()=>Math.random()-.5;faisca(px-fx*2.3+fz*l,cy+.5,pz-fz*2.3-fx*l,cores[i%cores.length],tam*(.6+Math.random()*.7),-fx*forca+fx*vel+a()*2,1+a()*2,-fz*forca+fz*vel+a()*2,.09+Math.random()*.1)}}
 const jato=new T.Group(),matFora=new T.MeshBasicMaterial({transparent:true,opacity:.65,blending:T.AdditiveBlending,depthWrite:false}),matDentro=matFora.clone();matDentro.opacity=.95;
@@ -1014,7 +1014,7 @@ setInterval(()=>{if(!A||!meu_||!rivais.length)return;const on=dirigindo&&!pausad
  const m=S.f1?{br:1.8,max:12500,k:1.4,gr:0}:tipo(motores[S.motor][0]),[a,V]=motor(),topo=a/(a/V+.04),v=Math.abs(vel),u=Math.min(1,v/topo),kmh=v*3.6,t=A.currentTime;
  const acel=!festa&&!!(tecla.w||tecla.arrowup||window.gpAc>.1),freia=!!(tecla.s||tecla.arrowdown||window.gpAc<-.1),tam=Math.max(window.HIST&&S.up?.turbo||0,1),temTurbo=m.tb||(window.HIST&&S.up?.turbo&&!m.e);
  if(m.e){osc_.type='sine';poe(osc_.frequency,200+u*1800);poe(assobio.gain,.02+u*.08);poe(c.g.gain,0)}
- else{const g=Math.min(4,u*5|0);if(g!==marcha){if(g>marcha){corte=t+.16;if(!S.semPipoco&&v>6)pipoco();if(temTurbo&&acel&&boost>.4){sopro(tam);boost=.35;try{const _ag=performance.now();if(!window.__stutuT||_ag-window.__stutuT>700){window.__stutuT=_ag;uma('troca-marcha'+Math.max(1,Math.min(3,tam|0)),1.0,1)}}catch(e){}}}marcha=g}
+ else{const g=Math.min(4,u*5|0);if(g!==marcha){if(g>marcha){corte=t+.16;if(!S.semPipoco&&v>6)pipoco();if(temTurbo&&acel&&boost>.4){boost=.35;try{const _ag=performance.now();if(!window.__stutuT||_ag-window.__stutuT>700){window.__stutuT=_ag;uma('troca-marcha'+Math.max(1,Math.min(3,tam|0)),.9,1)}}catch(e){}}}marcha=g}
   const d=Math.min(1,u*5-g),base=g?.4:0,giro=u<.01?(acel?.55:0):base+(1-base)*d;
   const b=m.gr>=10?c.v8:c.liso;if(c.atual!==b){c.s.stop();c.s=roda(b,c.grave);c.atual=b}
   poe(c.s.playbackRate,m.k*(.7+giro*1.9),.06);poe(c.fl.frequency,(900+giro*3500+(acel?2000:0))*m.br);poe(c.grave.gain,m.gr);
