@@ -20,29 +20,34 @@ function uvChao(m){const g=m.geometry;if(g.userData.uvReal)return;g.userData.uvR
 function aplica(){const meus=new Set();carro?.traverse(o=>meus.add(o));
  sc.traverse(m=>{if(!m.isMesh)return;const a=m.material;if(!a||!(a.isMeshPhongMaterial||a.isMeshLambertMaterial))return;
   const o=a.userData.o||(a.userData.o={map:a.map,env:a.envMap,r:a.reflectivity,c:a.combine,s:a.shininess});
-  const k=m.userData.k,g=m.geometry;let env=o.env,r=o.r,mapa_=o.map;
+  const k=m.userData.k,g=m.geometry;let env=o.env,r=o.r,mapa_=o.map,estrada_=false;
   if(on){
    const brilho={vidro:.55,roda:.6,lataria:.25,capo:.25,teto:.25,dianteira:.22,traseira:.22,kit:.2,saia:.15,aerofolio:.2,retrovisor:.3}[k];
    const piso=m.parent===cena&&!m.isInstancedMesh;
    const estrada=k==='rua'||(piso&&g.type==='BufferGeometry'&&g.index&&!g.attributes.color);
    const terra=piso&&g.parameters?.width>1000;
    if(brilho){env=meus.has(m)&&dirigindo?alvo_.texture:estudio;r=brilho;a.combine=T.MixOperation;if(a.isMeshPhongMaterial)a.shininess=160}
-   if(estrada||terra){uvChao(m);mapa_=estrada?asfalto:solo;if(estrada){env=estudio;r=.07;a.combine=T.MixOperation}}
+   estrada_=!!(estrada||terra);
+   if(estrada||terra){uvChao(m);mapa_=estrada?asfalto:solo}
   }else{a.combine=o.c;if(o.s!=null)a.shininess=o.s}
   const muda=a.envMap!==env||a.map!==mapa_||m.userData.real!==on;
   a.envMap=env;a.reflectivity=r;a.map=mapa_;m.userData.real=on;
-  m.castShadow=on&&!a.transparent&&k!=='rua';m.receiveShadow=on;
+  m.castShadow=on&&!a.transparent&&k!=='rua'&&k!=='faixa'&&!estrada_&&m!==instancias.faixa;a.shadowSide=on?T.BackSide:null;m.receiveShadow=on;
   if(muda)a.needsUpdate=true})}
 sc.add(sol.target);const s=sol.shadow;s.mapSize.setScalar(celular?1024:2048);s.bias=-.0004;s.normalBias=.04;
 const render0=R.render.bind(R);let estava=false;
 R.render=(cen,c)=>{if(!on||cen!==sc||c!==cam)return render0(cen,c);
  if(n++%60===0||dirigindo!==estava){estava=dirigindo;aplica()}
- const pos=sol.position.clone(),si=sol.intensity,hi=hemi.intensity,alc=dirigindo?45:7;
- sol.target.position.copy(carro.position);sol.position.copy(pos).normalize().multiplyScalar(60).add(carro.position);
+ const pos=sol.position.clone(),si=sol.intensity,hi=hemi.intensity,alc=dirigindo?32:7;
+ const dir=pos.clone().normalize();dir.y=Math.max(dir.y,.75);dir.normalize();
+ // prende a área da sombra na grade do mapa para as bordas não tremerem
+ const lado=new T.Vector3(0,1,0).cross(dir).normalize(),cima=dir.clone().cross(lado),px_=alc*2/s.mapSize.x,p=carro.position,alvoS=p.clone();
+ for(const e of[lado,cima]){const d=p.dot(e);alvoS.addScaledVector(e,Math.round(d/px_)*px_-d)}
+ sol.target.position.copy(alvoS);sol.target.updateMatrixWorld();sol.position.copy(dir).multiplyScalar(60).add(alvoS);s.normalBias=dirigindo?.08:.02;
  const k=s.camera;if(k.right!==alc){k.left=k.bottom=-alc;k.right=k.top=alc;k.far=150;k.updateProjectionMatrix()}
  sol.intensity=si*1.45;hemi.intensity=hi*.8;
  // sombra atualiza quadro sim, quadro não
- R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=!dirigindo||n%3===0;
+ R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
  // reflexo: só uma das 6 faces por vez
  if(dirigindo&&n%6===1){const v=carro.visible,fundo=sc.background,sombras=R.shadowMap.needsUpdate,antes_=R.getRenderTarget();carro.visible=false;sc.background=sc.fog?sc.fog.color:null;
   espelho.position.copy(carro.position);espelho.position.y+=1.2;espelho.updateMatrixWorld(true);R.shadowMap.needsUpdate=false;
@@ -51,8 +56,10 @@ R.render=(cen,c)=>{if(!on||cen!==sc||c!==cam)return render0(cen,c);
 // chão invisível que só recebe sombra, para o carro na garagem
 const sombra=new T.Mesh(new T.PlaneGeometry(30,9),new T.ShadowMaterial({opacity:.45}));sombra.rotation.x=-Math.PI/2;sombra.position.y=.012;sombra.receiveShadow=true;rua.add(sombra);
 const botoes=[];
-function liga(v){on=v;R.setPixelRatio(v?Math.min(devicePixelRatio,1)*.85:Math.min(devicePixelRatio,2));size();if(!v)R.shadowMap.autoUpdate=true;localStorage.setItem('realista',v?'1':'0');R.shadowMap.enabled=v;R.shadowMap.type=T.PCFSoftShadowMap;sol.castShadow=v;
- R.toneMapping=v?T.ACESFilmicToneMapping:T.NoToneMapping;R.toneMappingExposure=1.25;sombra.visible=v;aplica();
+// filtro cinematográfico: cor no canvas e bordas escuras por baixo dos botões
+const filme=document.createElement('div');filme.style.cssText='position:fixed;inset:0;pointer-events:none;display:none;background:radial-gradient(ellipse at 50% 48%,#0000 52%,#000a 115%),linear-gradient(#10405a26,#0000 45%,#ff8a3018)';$('v').after(filme);
+function liga(v){on=v;R.setPixelRatio(v?Math.min(devicePixelRatio,1)*.85:Math.min(devicePixelRatio,2));size();if(!v)R.shadowMap.autoUpdate=true;localStorage.setItem('realista',v?'1':'0');R.shadowMap.enabled=v;R.shadowMap.type=T.PCFShadowMap;sol.castShadow=v;
+ R.toneMapping=v?T.ACESFilmicToneMapping:T.NoToneMapping;R.toneMappingExposure=1.25;sombra.visible=v;filme.style.display=v?'block':'none';$('v').style.filter=v?'contrast(1.12) saturate(1.12) sepia(.12)':'';aplica();
  sc.traverse(m=>{if(m.material)m.material.needsUpdate=true});
  botoes.forEach(b=>b.textContent='Modo Realista: '+(v?'ligado':'desligado'))}
 for(const pai of[$('m1'),menuP]){const b=document.createElement('button');b.onclick=()=>{liga(!on);b.blur()};pai.appendChild(b);botoes.push(b)}
