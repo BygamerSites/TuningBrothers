@@ -988,7 +988,7 @@ function liga(){if(A){A.state==='suspended'&&A.resume();if(!window.SN_PRONTO)snC
  nitroG=A.createGain();nitroG.gain.value=0;nitroG.connect(geral);assobio=no();osc_=A.createOscillator();osc_.connect(assobio);osc_.start();carrega();snCarrega().catch(()=>{try{window.SN_PRONTO=false}catch(e){}})}
 addEventListener('pointerdown',liga,true);addEventListener('keydown',liga,true);
 // menus: passar o mouse e selecionar
-/* sons de hover/clique de menu desativados */
+document.addEventListener('click',e=>{try{const b=e.target&&e.target.closest?e.target.closest('button'):null;if(b&&SN_OK['clique']&&!(typeof mudo!=='undefined'&&mudo))uma('clique',.8,1)}catch(_){}},true); /* hover desativado: so clique */
 
 // cilindros, grave (dB), brilho, giro máximo, afinação (menor = mais grosso)
 const tipo=n=>/l[eé]tric/i.test(n)?{e:1}:/V12/i.test(n)?{br:1.5,max:8800,k:1.22,gr:0}:/V10/i.test(n)?{br:1.4,max:8600,k:1.1,gr:2}:/super/i.test(n)?{br:1,max:6500,k:.7,gr:11,sc:1}:/V8/i.test(n)?{br:.8,max:6200,k:.75,gr:10}:/6/.test(n)?{br:1.1,max:7800,k:.95,gr:4,tb:1}:/turbo/i.test(n)?{br:1.2,max:7200,k:1.12,gr:1,tb:1}:{br:.8,max:6500,k:1,gr:2};
@@ -1027,7 +1027,7 @@ setInterval(()=>{if(!A||!meu_||!rivais.length)return;const on=dirigindo&&!pausad
  // pneu: drift, derrapagem, freada e arrancada
  const der=Math.abs(Math.atan2(Math.sin(deriva-ang),Math.cos(deriva-ang))),q=Math.min(der,Math.PI-der);
  let canta=kmh>25?Math.max(0,q-.08)*1.8:0;if(kmh>40&&(freia||tecla[' ']))canta=Math.max(canta,.4);if(acel&&kmh>1&&kmh<25&&motores[S.motor][1]>1.4)canta=.35;
- poe(c.pneu.g.gain,festa&&festa.tipo==='pneu'?.9:Math.min(.95,canta*1.7));poe(c.pneu.s.playbackRate,.9+Math.min(.3,kmh/900)+Math.sin(t*9)*.03);
+ poe(c.pneu.g.gain,festa&&festa.tipo==='pneu'?.9:Math.min(.95,(v>1?.18:0)+canta*1.7));poe(c.pneu.s.playbackRate,.9+Math.min(.3,kmh/900)+Math.sin(t*9)*.03);
  // terra: no rally ou quando sai da pista
  const naTerra=atual===2||(atual!==4&&Math.abs(meuLat)>pista.hw),roda_=naTerra&&v>1&&!festa;
  poe(c.terra.g.gain,roda_?Math.min(1,.25+kmh/110+canta):0,.08);poe(c.terra.s.playbackRate,.7+Math.min(.8,kmh/160),.1);
@@ -1060,7 +1060,7 @@ setInterval(()=>{if(!A||!meu_||!rivais.length)return;const on=dirigindo&&!pausad
     const nvT=snTrocaNivel();
     if(temTurbo&&snCanais.spool[nvT]&&!m.e){poe(snCanais.spool[nvT].g.gain,Math.min(.015,boost*boost*.015),.08);poe(snCanais.spool[nvT].s.playbackRate,.8+boost*.7,.1)}
     else if(snCanais.spool[nvT])poe(snCanais.spool[nvT].g.gain,0,.12);
-    if(snCanais.pneu){const gP=(naTerra||(festa&&festa.tipo==='pneu'))?0:Math.min(.9,canta*1.5);poe(snCanais.pneu.g.gain,gP,.06);if(gP>0)poe(c.pneu.g.gain,0,.08);poe(snCanais.pneu.s.playbackRate,.9+Math.min(.3,kmh/900),.1)}
+    if(snCanais.pneu){const gP=(naTerra||(festa&&festa.tipo==='pneu'))?0:Math.min(.9,(v>1?.22:0)+canta*1.5);poe(snCanais.pneu.g.gain,gP,.06);if(gP>0)poe(c.pneu.g.gain,0,.08);poe(snCanais.pneu.s.playbackRate,.85+Math.min(.35,kmh/700),.1)}
     if(snCanais.terra)poe(snCanais.terra.g.gain,roda_?Math.min(.9,.2+kmh/130):0,.1);
     if(snCanais.chuva)poe(snCanais.chuva.g.gain,(window.chuvaObj&&window.chuvaObj.visible)?.22:0,.3);
     if(snCanais.agua)poe(snCanais.agua.g.gain,agua?.45:0,.15);
@@ -1118,9 +1118,9 @@ if(somP){const s=document.createElement('button');s.textContent=somP.textContent
 b.onclick=()=>{desligada=!desligada;b.textContent=desligada?'♫ Música: desligada':'♫ Música: ligada';b.blur();atualiza()};
 function atualiza(){m.volume=vol/100*(hq?.4:1);const vale=dirigindo&&!hq&&atual!==3,drift=dirigindo&&!hq&&atual===3;
  if(driftou&&!dirigindo)proximaD();if(drift)driftou=true;else if(!dirigindo)driftou=false;
- if(liberado&&drift&&!pausado&&!desligada){if(dr.paused&&performance.now()-(__drT||0)>2500){__drT=performance.now();dr.play().catch(()=>{})}}else if(!dr.paused)dr.pause();
+ if(liberado&&drift&&!pausado&&!desligada){if(dr.paused&&performance.now()-(__drT||0)>2500){__drT=performance.now();const _pr=dr.play();if(_pr&&_pr.catch)_pr.catch(()=>{__drT=0})}}else if(!dr.paused)dr.pause();
  if(correndo&&!vale&&!dirigindo)proxima();if(vale)correndo=true;else if(!dirigindo)correndo=false;
- if(liberado&&vale&&!pausado&&!desligada){if(r.paused&&performance.now()-(__rT||0)>2500){__rT=performance.now();r.play().catch(()=>{})}}else if(!r.paused)r.pause();cfg.style.display=dirigindo||hq?'none':'flex';if(dirigindo||hq)abrir(false);if(liberado&&(!dirigindo||hq)&&!desligada){if(m.paused&&performance.now()-(__mT||0)>2500){__mT=performance.now();m.play().catch(()=>{})}}else if(!m.paused)m.pause()}
+ if(liberado&&vale&&!pausado&&!desligada){if(r.paused&&performance.now()-(__rT||0)>2500){__rT=performance.now();const _pr=r.play();if(_pr&&_pr.catch)_pr.catch(()=>{__rT=0})}}else if(!r.paused)r.pause();cfg.style.display=dirigindo||hq?'none':'flex';if(dirigindo||hq)abrir(false);if(liberado&&(!dirigindo||hq)&&!desligada){if(m.paused&&performance.now()-(__mT||0)>2500){__mT=performance.now();const _pr=m.play();if(_pr&&_pr.catch)_pr.catch(()=>{__mT=0})}}else if(!m.paused)m.pause()}
 for(const e of['pointerdown','keydown'])addEventListener(e,()=>{liberado=true;atualiza()},true);
 if(window.tocarHQ){const hq0=window.tocarHQ;window.tocarHQ=(k,depois)=>{hq=true;atualiza();hq0(k,()=>{hq=false;depois()})}}
 setInterval(atualiza,200);// volume editável: controle nos menus e na pausa, salvo no navegador
