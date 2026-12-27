@@ -76,3 +76,21 @@ seamless para tocar em repetição contínua com `playbackRate` variando com o R
 
 - 131 arquivos originais (42 efeitos + 89 falas) + 17 loops = **148 áudios**
 - ~205s de efeitos + ~393s de falas narradas
+
+## Volumes normalizados (v1.1)
+
+Antes, os arquivos variavam **35,9 dB** entre si (de −44,0 a −8,1 LUFS) — alguns
+estourados, outros quase inaudíveis. Todos foram normalizados por loudness
+integrada (LUFS, padrão EBU R128) com teto de pico verdadeiro de −1 dBTP:
+
+| Categoria | Alvo |
+|---|---|
+| Falas (`falas-hq/`, `falas-eventos/`) | −16 LUFS |
+| Loops, motores e ambiente | −18 LUFS |
+| Efeitos (turbo, pneus, colisão, nitro, UI, pit, eventos) | −14 LUFS |
+
+Resultado: desvio médio de ~0,8 dB do alvo, nenhum arquivo estourando o pico.
+Sons de impacto muito curto (clique, pipoco de escape, batida leve) ficam
+alguns dB abaixo do alvo em LUFS porque o pico deles é o próprio som — nesses
+casos o casamento é pelo pico, e eles continuam audíveis e no ponto.
+A medição arquivo a arquivo está em `manifest.json` (`integrado_LUFS` / `true_peak_dBTP`).
