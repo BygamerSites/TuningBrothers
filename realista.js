@@ -1,6 +1,7 @@
 // Modo Realista: sombras, reflexos, texturas e cor de cinema (liga/desliga no botão)
 (()=>{
-let on=localStorage.getItem('realista')==='1',n=0;
+let on=localStorage.getItem('realista')==='1',n=0,face_=0;
+const celular=matchMedia('(pointer:coarse)').matches;
 // reflexo de estúdio/céu, usado na garagem e no cenário
 const face=i=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
  const d=g.createLinearGradient(0,0,0,128);
@@ -12,7 +13,7 @@ const estudio=new T.CubeTexture([0,1,2,3,4,5].map(face));estudio.needsUpdate=tru
 const alvo_=new T.WebGLCubeRenderTarget(128),espelho=new T.CubeCamera(1,500,alvo_);
 function textura(base,var_,pedras,rep){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),im=g.createImageData(256,256);
  for(let i=0;i<im.data.length;i+=4){const v=base+(Math.random()-.5)*var_+(Math.random()<pedras?45:0);im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}
- g.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=R.capabilities.getMaxAnisotropy();return t}
+ g.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=Math.min(4,R.capabilities.getMaxAnisotropy());return t}
 const asfalto=textura(215,70,.04,1),solo=textura(205,100,.01,1);
 function uvChao(m){const g=m.geometry;if(g.userData.uvReal)return;g.userData.uvReal=1;m.updateMatrixWorld(true);const p=g.attributes.position,v=new T.Vector3(),uv=[];
  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);uv.push(v.x/7,v.z/7)}g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))}
@@ -32,21 +33,25 @@ function aplica(){const meus=new Set();carro?.traverse(o=>meus.add(o));
   a.envMap=env;a.reflectivity=r;a.map=mapa_;m.userData.real=on;
   m.castShadow=on&&!a.transparent&&k!=='rua';m.receiveShadow=on;
   if(muda)a.needsUpdate=true})}
-sc.add(sol.target);const s=sol.shadow;s.mapSize.set(2048,2048);s.bias=-.0004;s.normalBias=.04;
-const render0=R.render.bind(R);
+sc.add(sol.target);const s=sol.shadow;s.mapSize.setScalar(celular?1024:2048);s.bias=-.0004;s.normalBias=.04;
+const render0=R.render.bind(R);let estava=false;
 R.render=(cen,c)=>{if(!on||cen!==sc||c!==cam)return render0(cen,c);
- if(n++%20===0)aplica();
+ if(n++%60===0||dirigindo!==estava){estava=dirigindo;aplica()}
  const pos=sol.position.clone(),si=sol.intensity,hi=hemi.intensity,alc=dirigindo?45:7;
  sol.target.position.copy(carro.position);sol.position.copy(pos).normalize().multiplyScalar(60).add(carro.position);
  const k=s.camera;if(k.right!==alc){k.left=k.bottom=-alc;k.right=k.top=alc;k.far=150;k.updateProjectionMatrix()}
  sol.intensity=si*1.45;hemi.intensity=hi*.8;
- if(dirigindo&&n%6===0){const v=carro.visible,fundo=sc.background;carro.visible=false;sc.background=sc.fog?sc.fog.color:null;espelho.position.copy(carro.position);espelho.position.y+=1.2;
-  R.shadowMap.autoUpdate=false;espelho.update(R,sc);R.shadowMap.autoUpdate=true;carro.visible=v;sc.background=fundo}
+ // sombra atualiza quadro sim, quadro não
+ R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=!dirigindo||n%2===0;
+ // reflexo: só uma das 6 faces por vez
+ if(dirigindo&&n%(celular?4:2)===1){const v=carro.visible,fundo=sc.background,sombras=R.shadowMap.needsUpdate,antes_=R.getRenderTarget();carro.visible=false;sc.background=sc.fog?sc.fog.color:null;
+  espelho.position.copy(carro.position);espelho.position.y+=1.2;espelho.updateMatrixWorld(true);R.shadowMap.needsUpdate=false;
+  R.setRenderTarget(alvo_,face_);render0(sc,espelho.children[face_]);R.setRenderTarget(antes_);face_=(face_+1)%6;R.shadowMap.needsUpdate=sombras;carro.visible=v;sc.background=fundo}
  render0(cen,c);sol.position.copy(pos);sol.intensity=si;hemi.intensity=hi};
 // chão invisível que só recebe sombra, para o carro na garagem
 const sombra=new T.Mesh(new T.PlaneGeometry(30,9),new T.ShadowMaterial({opacity:.45}));sombra.rotation.x=-Math.PI/2;sombra.position.y=.012;sombra.receiveShadow=true;rua.add(sombra);
 const botoes=[];
-function liga(v){on=v;localStorage.setItem('realista',v?'1':'0');R.shadowMap.enabled=v;R.shadowMap.type=T.PCFSoftShadowMap;sol.castShadow=v;
+function liga(v){on=v;R.setPixelRatio(Math.min(devicePixelRatio,v?(celular?1.4:1.75):2));size();if(!v)R.shadowMap.autoUpdate=true;localStorage.setItem('realista',v?'1':'0');R.shadowMap.enabled=v;R.shadowMap.type=T.PCFSoftShadowMap;sol.castShadow=v;
  R.toneMapping=v?T.ACESFilmicToneMapping:T.NoToneMapping;R.toneMappingExposure=1.25;sombra.visible=v;aplica();
  sc.traverse(m=>{if(m.material)m.material.needsUpdate=true});
  botoes.forEach(b=>b.textContent='Modo Realista: '+(v?'ligado':'desligado'))}
