@@ -35,7 +35,7 @@ async function criar(publica){espera('Criando a sala…');try{await carregaPeer(
   for(let i=0;i<PUB&&!peer;i++){codigo=publica?'PUB'+i:Math.random().toString(36).slice(2,8).toUpperCase().padEnd(6,'X');
    try{peer=await novoPeer(PRE+codigo)}catch(e){if(e.type!=='unavailable-id')throw e}}
   if(!peer)return sair('Todas as salas públicas estão ocupadas. Crie uma privada.');
-  host=true;eu=eu0('h');sala={codigo,publica,jogadores:[eu],cfg:{modo:'corrida',pista:0,vari:0,voltas:3,meta:5000,limite:5,colisao:true},correndo:false};
+  host=true;eu=eu0('h');sala={codigo,publica,jogadores:[eu],cfg:{modo:'corrida',pista:0,vari:0,voltas:3,meta:5000,limite:5,colisao:true,nitro:true},correndo:false};
   peer.on('connection',recebe);peer.on('disconnected',()=>{if(peer&&!peer.destroyed)peer.reconnect()});lobby()}catch(e){sair('Não deu para criar a sala. Confira a internet.')}}
 function recebe(c){let id=null;
  c.on('data',m=>{if(!m||!sala)return;
@@ -77,6 +77,7 @@ function lobby(){const p=pagina('Sala de espera'),c=sala.cfg;
  if(drift)escolha(p,'Pontos para vencer',[1000,3000,5000,10000,20000].map(n=>[n,n]),c.meta,v=>muda('meta',+v),off);
  else escolha(p,'Voltas',[1,2,3,5,7,10].map(n=>[n,n]),c.voltas,v=>muda('voltas',+v),off);
  escolha(p,'Tempo máximo',[[2,'2 min'],[3,'3 min'],[5,'5 min'],[10,'10 min'],[20,'20 min']],c.limite,v=>muda('limite',+v),off);
+ escolha(p,'Nitro',[[1,'Ligado'],[0,'Desligado']],+c.nitro,v=>muda('nitro',v==='1'),off);
  escolha(p,'Colisão entre jogadores',[[1,'Ligada'],[0,'Desligada']],+c.colisao,v=>muda('colisao',v==='1'),off);
  if(!drift&&c.pista<2)E('p',p,'Nesta pista o pneu gasta. Pare no PIT para trocar.');
  if(host)E('button',p,sala.jogadores.length<2?'Esperando outro jogador…':'Iniciar corrida',()=>{sala.correndo=true;todos({t:'largar',sala});largar()},'p').disabled=sala.jogadores.length<2;
@@ -157,7 +158,7 @@ function cutscene(lista,depois){fimPalco();d.hidden=true;$('m').style.display='n
   for(const l of[-.25,.25])bloco(.32,.8,.35,0x222233,l,.4,0,piloto);bloco(.9,.9,.5,roupa,0,1.25,0,piloto);bloco(.6,.6,.6,0xf1c49b,0,2.02,0,piloto);bloco(.66,.22,.66,roupa,0,2.38,0,piloto);
   const bracos=[-1,1].map(l=>{const b=new T.Group();b.position.set(l*.6,1.6,0);piloto.add(b);bloco(.24,.9,.28,roupa,0,.4,0,b);return b});
   if(!i){bloco(.5,.5,.5,0xf6c514,.45,1.15,0,bracos[0]);bloco(.18,.2,.18,0xf6c514,.45,.8,0,bracos[0])}
-  const j=sala.jogadores.find(j=>j.id===r.id);if(j)try{const c=modelo(j.carro);c.position.set(x,.14,4);c.rotation.y=-.5;cena_.add(c)}catch(e){}
+  const j=r.cfg||sala?.jogadores.find(j=>j.id===r.id)?.carro;if(j||r.g)try{const c=r.g?r.g.clone():modelo(j);c.visible=true;c.position.set(x,.14,4);c.rotation.y=-.5;cena_.add(c)}catch(e){}
   return{piloto,bracos,h,i}});
  const confete=Array.from({length:160},(_,i)=>{const m=new T.Mesh(new T.PlaneGeometry(.18,.3),new T.MeshBasicMaterial({color:[0xff2e88,0xf6c514,0x1d9bf0,0x3ecb1e,0xffffff][i%5],side:T.DoubleSide}));m.position.set((Math.random()-.5)*18,Math.random()*10,(Math.random()-.5)*7);cena_.add(m);return m});
  const camera=new T.PerspectiveCamera(45,1,.1,100),t0=performance.now();let antes_=t0;
@@ -178,7 +179,14 @@ function resultado(lista){const p=pagina('Resultado'),pod=E('div',p,null,null,'p
  lista.forEach((r,i)=>E('div',p,`${i+1}º ${r.nome} (${r.carro}): ${r.tempo!=null?tempoTxt(r.tempo):r.explodiu==='pneu'?'pneus estourados':r.explodiu==='caiu'?'caiu no cânion':r.explodiu?'carro explodiu':'não terminou'}`));
  E('button',p,'Voltar para a sala',lobby,'p');E('button',p,'Sair da sala',()=>sair())}
 
+// pódio das corridas contra bots: os três primeiros, depois a tela final
+const final0=telaFinal;telaFinal=function(ok,msg){final0(ok,msg);const lugar=parseInt(msg),fora=/Desclass/.test(msg);
+ if(window.ON||atual>2||!(fora||/º lugar/.test(msg)))return;
+ const lista=window.botsPodio(),eu_={nome:S.nome||'Você',cfg:S};lista.splice(fora?lista.length:lugar-1,0,eu_);
+ $('d').hidden=true;cutscene(lista,()=>{d.hidden=true;$('d').hidden=false})};
+
 const API={
+ nitro:()=>!!R_?.cfg.nitro,
  outros:()=>R_?Object.values(R_.outros).filter(o=>o.g.visible):[],
  painel(){const r=R_;if(!r)return null;const c=r.cfg,drift=c.modo==='drift',eu_={nome:eu.nome,pr:progresso(),eu:1,id:eu.id,acabou:r.fim,des:r.morto};
   const l=[eu_,...Object.entries(r.outros).map(([id,o])=>({nome:o.nome,pr:o.pr||0,id,acabou:o.acabou,des:o.des}))];
