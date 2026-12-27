@@ -46,6 +46,7 @@ seamless para tocar em repetição contínua com `playbackRate` variando com o R
 
 - `turbo/spool-nivel1/2/3.mp3` — assobio da turbina subindo (nível 1 mais suave, nível 3 mais agressivo)
 - `turbo/flutter-nivel1/2/3.mp3` — flutter ao tirar o pé
+- `turbo/troca-marcha-nivel1/2/3.mp3` — **assovio da turbina na troca de marcha**: enche, esvazia na troca (com flutter da válvula) e volta a encher na marcha seguinte; um arquivo por nível de turbo
 - `turbo/valvula-alivio.mp3` — descarga da válvula
 - `turbo/wastegate.mp3` — atuação da wastegate
 
@@ -68,13 +69,13 @@ seamless para tocar em repetição contínua com `playbackRate` variando com o R
 ## Arquivos
 
 - Efeitos: MP3 · Falas: WAV · Loops: MP3 3s mono 44,1 kHz
-- `manifest.json` — lista completa com caminho, duração e tamanho de cada arquivo
+- `manifest.json` — lista completa com caminho, duração, tamanho e loudness de cada arquivo
 - `INTEGRACAO.md` — exemplo de código para ligar os sons no jogo (opcional,
   o jogo atual continua funcionando sem nada disso)
 
 ## Totais
 
-- 131 arquivos originais (42 efeitos + 89 falas) + 17 loops = **148 áudios**
+- 134 arquivos originais (45 efeitos + 89 falas) + 17 loops = **151 áudios**
 - ~205s de efeitos + ~393s de falas narradas
 
 ## Volumes normalizados (v1.1)

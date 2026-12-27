@@ -1,6 +1,6 @@
 {
   "pacote": "Tuning Brothers — Sons Novos",
-  "versao": "1.1",
+  "versao": "1.2",
   "idioma_falas": "pt-BR",
   "musicas_alteradas": false,
   "nota": "Nenhum arquivo musicas-*.js foi modificado. Pasta separada, integracao opcional via INTEGRACAO.md.",
@@ -1293,6 +1293,33 @@
       "true_peak_dBTP": -4.3,
       "duracao_s": 6.03,
       "bytes": 145493
+    },
+    {
+      "caminho": "sons-novos/turbo/troca-marcha-nivel1.mp3",
+      "categoria": "turbo",
+      "target_LUFS": -14.0,
+      "integrado_LUFS": -14.3,
+      "true_peak_dBTP": -5.17,
+      "duracao_s": 3.03,
+      "bytes": 73395
+    },
+    {
+      "caminho": "sons-novos/turbo/troca-marcha-nivel2.mp3",
+      "categoria": "turbo",
+      "target_LUFS": -14.0,
+      "integrado_LUFS": -14.28,
+      "true_peak_dBTP": -8.55,
+      "duracao_s": 3.03,
+      "bytes": 73395
+    },
+    {
+      "caminho": "sons-novos/turbo/troca-marcha-nivel3.mp3",
+      "categoria": "turbo",
+      "target_LUFS": -14.0,
+      "integrado_LUFS": -15.39,
+      "true_peak_dBTP": -1.57,
+      "duracao_s": 3.03,
+      "bytes": 73395
     },
     {
       "caminho": "sons-novos/turbo/valvula-alivio.mp3",

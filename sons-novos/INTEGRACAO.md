@@ -29,6 +29,7 @@ function nitroOn() {
 
 // Exemplos de uma linha
 S('turbo/spool-nivel3.mp3').play();           // turbo nível 3
+S('turbo/troca-marcha-nivel3.mp3').play();      // assovio esvazia/enches na troca de marcha
 S('pneus/pneu-drift.mp3').play();             // derrapagem
 S('colisao/batida-forte.mp3').play();         // batida forte
 S('ui/clique.mp3').play();                    // botão
