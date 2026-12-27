@@ -1023,10 +1023,10 @@ setInterval(()=>{if(!A||!meu_||!rivais.length)return;const on=dirigindo&&!pausad
  if(window.SN_PRONTO){snLigaLoops();
   if(snCanais){
    const idxM=snMotorIdx(),mCan=snCanais.motores[idxM];
-   if(mCan){poe(c.g.gain,0,.05);snCanais.motores.forEach((mc,i)=>{if(mc)poe(mc.g.gain,i===idxM?(m.e?.35:(acel?.9:.6))*(.75+(typeof giro!=='undefined'?giro:u)*.45):0,.06)});poe(mCan.s.playbackRate,(m.e?.9:(m.k||1))*(.55+(typeof giro!=='undefined'?giro:u)*2.1),.05)}
+   if(mCan){poe(c.g.gain,0,.05);snCanais.motores.forEach((mc,i)=>{if(mc)poe(mc.g.gain,i===idxM?(m.e?.4:(acel?1.08:.72))*(.85+(typeof giro!=='undefined'?giro:u)*.45):0,.06)});poe(mCan.s.playbackRate,(m.e?.9:(m.k||1))*(.55+(typeof giro!=='undefined'?giro:u)*2.1),.05)}
    else snCanais.motores.forEach(mc=>mc&&poe(mc.g.gain,0,.1));
    const nvT=snTrocaNivel();
-   if(temTurbo&&snCanais.spool[nvT]&&!m.e){poe(snCanais.spool[nvT].g.gain,Math.min(.5,boost*boost*.5),.08);poe(snCanais.spool[nvT].s.playbackRate,.8+boost*.7,.1)}
+   if(temTurbo&&snCanais.spool[nvT]&&!m.e){poe(snCanais.spool[nvT].g.gain,Math.min(.3,boost*boost*.3),.08);poe(snCanais.spool[nvT].s.playbackRate,.8+boost*.7,.1)}
    else if(snCanais.spool[nvT])poe(snCanais.spool[nvT].g.gain,0,.12);
    if(snCanais.pneu){const gP=(naTerra||(festa&&festa.tipo==='pneu'))?0:Math.min(.9,canta*1.5);poe(snCanais.pneu.g.gain,gP,.06);if(gP>0)poe(c.pneu.g.gain,0,.08);poe(snCanais.pneu.s.playbackRate,.9+Math.min(.3,kmh/900),.1)}
    if(snCanais.terra)poe(snCanais.terra.g.gain,roda_?Math.min(.9,.2+kmh/130):0,.1);
