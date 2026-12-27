@@ -40,6 +40,7 @@ h2{font:italic 800 clamp(44px,9vw,84px)/.95 'Barlow Condensed',sans-serif;margin
 <button id="livre">Modo livre<small>Modifique qualquer carro e dirija pela ilha</small></button>
 <button disabled>Modo história (em breve)<small>Sua campanha, com carro próprio</small></button>
 <button disabled>Modo online (em breve)<small>Só entra o carro do modo história. Carros do modo livre ficam de fora.</small></button>
+<button id="histDev" hidden>Modo história (dev)<small>Campanha separada do zero — só de quem fez o código</small></button>
 <button id="volta">Voltar</button></section></div>
 <div id="p"><div id="top"><nav id="t"></nav><nav id="s"></nav><nav id="u"></nav></div><div id="lado"><div id="info" hidden></div><div id="c"></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -767,6 +768,12 @@ const C=[
 ['O Retorno a Daytona',0,0,30,0x3a4a3a,'#201a50',1,1,'','','O campeão da cidade, antes do Zeus. Pare no PIT!']];
 let H={f:0,d:0,at:null,carros:{},hq:0},at=null,livre=null,escuro=0,fase=0,t=0,aba_='chefao',sel=0;
 try{Object.assign(H,JSON.parse(localStorage.getItem('historia2')))}catch(e){}
+// Segundo modo história ISOLADO (dev): save próprio 'historiaDev', nunca toca no save principal nem no online
+let Hdev={f:0,d:0,at:null,carros:{},hq:0};
+try{Object.assign(Hdev,JSON.parse(localStorage.getItem('historiaDev')))}catch(e){}
+let noDev=false; // true só enquanto o modo dev está ativo
+const trocaSave=dev=>{const outro=dev?Hdev:H;H.f=outro.f;H.d=outro.d;H.at=outro.at;H.carros=outro.carros;H.hq=outro.hq;H.inf=outro.inf};
+const devParaH=()=>{Hdev.f=H.f;Hdev.d=H.d;Hdev.at=H.at;Hdev.carros=H.carros;Hdev.hq=H.hq};
 const MP=[0,900,2000,3500,5500,8000,11000,15000,20000];
 // cada motor comprado sobe a máxima: do piso ao teto do nível do carro
 // qualidade do carro vem do preço (0 nos iniciais, 1 no mais caro); o mesmo motor rende mais num carro melhor
@@ -809,7 +816,7 @@ function monte_(i){const c=C[i],n=c[1],g0=gera,p0=PISTAS[n],v=S.var;S.var=0;
  if(c[8])cenario(c[8]);S.var=v}
 
 
-const grava=()=>{if(H.inf)H.d=999999999;if(window.HIST&&H.at&&!previa)H.carros[H.at]=JSON.parse(JSON.stringify(S));try{localStorage.setItem('historia2',JSON.stringify(H))}catch(e){}};
+const grava=()=>{if(H.inf)H.d=999999999;if(window.HIST&&H.at&&!previa)H.carros[H.at]=JSON.parse(JSON.stringify(S));if(noDev)devParaH();try{localStorage.setItem(noDev?'historiaDev':'historia2',JSON.stringify(noDev?Hdev:H))}catch(e){}};
 const nomeCarro=k=>{const[m,n]=k.split(',');return marcas[m][0]+' '+(+n+1)};
 // preço próprio de cada carro
 const preco=(m,n)=>Math.round([160,180,200,300,330,290,310,300,370][m]*(1+.17*n)*(n+1)*(n+2)*4/100)*100+m*100;
@@ -849,7 +856,7 @@ const fim0=telaFinal;telaFinal=function(ok,msg){if(!at)return fim0(ok,msg);pausa
 // Ç pula a corrida (conta como vitória)
 addEventListener('keydown',e=>{if(dirigindo&&at&&!festa&&e.key.toLowerCase()==='ç'){menuP.style.display='none';telaFim.style.display='none';telaFinal(true,'Corrida pulada')}});
 
-function sairHist(){cancela();grava();window.HIST=null;S=livre;montar();sec=aba='carro';ui();tela(2)}
+function sairHist(){cancela();grava();window.HIST=null;if(noDev){noDev=false;trocaSave(false)}S=livre;montar();sec=aba='carro';ui();tela(2)}
 const ui0=ui;ui=function(){if(!window.HIST)return ui0();
  if(!H.at){aba_='carro';aba='carro'}if(previa&&(aba_!=='carro'||aba!=='carro'))cancela();sec='carro';ui0();
  const T_=$('t'),s=$('s'),u=$('u'),c=$('c');T_.innerHTML='';$('info').hidden=false;el('div',$('info'),'Dinheiro: R$ '+(H.inf?'∞':H.d));
@@ -873,6 +880,11 @@ const ui0=ui;ui=function(){if(!window.HIST)return ui0();
 const b=$('livre').nextElementSibling;b.disabled=false;b.innerHTML='Modo história<small>Lucas e a equipe contra 10 grupos rivais</small>';
 b.onclick=()=>{livre=S;window.HIST={grava};if(H.at)S=JSON.parse(JSON.stringify(H.carros[H.at]));else S=novoCarro(0,0);montar();tela(0);aba='carro';aba_=H.at?'chefao':'carro';sel=Math.min(9,H.f);alvo=vistas.carro.slice();ui();
  if(!H.hq&&window.tocarHQ){H.hq=1;tocarHQ(0,()=>{})}};
+// Botão secreto do 2º modo história: só aparece após o código de quem fez o jogo (mesmo HESOYAM)
+const btDev=$('histDev');
+const entraDev=()=>{livre=S;noDev=true;trocaSave(true);window.HIST={grava};if(H.at)S=JSON.parse(JSON.stringify(H.carros[H.at]));else S=novoCarro(0,0);montar();tela(0);aba='carro';aba_=H.at?'chefao':'carro';sel=Math.min(9,H.f);alvo=vistas.carro.slice();ui();
+ if(!H.hq&&window.tocarHQ){H.hq=1;tocarHQ(0,()=>{})}};
+btDev.onclick=entraDev;
 // F1: passa de 400 km/h, gruda no chão e não quebra
 const motorN0=motor,curva0=CURVA,resp0=RESP,dano_=danificar,novo0=novoCarro;
 motor=()=>S.f1?[48,1/(1/(455/3.6)-.04/48)]:motorN0();CURVA=()=>S.f1?1.7:curva0();RESP=()=>S.f1?1.5:resp0();
@@ -883,6 +895,7 @@ let digitado='';addEventListener('keydown',e=>{if($('m').hidden||$('m1').hidden|
  digitado=(digitado+e.key.toLowerCase()).slice(-8);if(digitado!=='thesoyam')return;digitado='';ativaCheat()});
 function ativaCheat(){
  try{localStorage.setItem('f1','1')}catch(x){}window.f1ok=true;
+ btDev.hidden=false; // revela o botão do 2º modo história (dev) — não mexe em nenhum save
  if(!H.at){const l=livre;livre=l||S;H.at='2,0';H.carros[H.at]=novoCarro(2,0);livre=l}H.carros[H.at].f1=true;Object.assign(H,{f:10,hq:1,inf:true,d:999999999});grava();
  const a=novo('position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;background:#000d;color:#4f8;font:bold 16px sans-serif;padding:10px 16px;border-radius:8px','',document.body);
  a.textContent='Código ativado: história 100%, grana infinita e F1 liberado';setTimeout(()=>a.remove(),3500)}
