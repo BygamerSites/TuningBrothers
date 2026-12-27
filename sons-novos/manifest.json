@@ -1,0 +1,749 @@
+{
+  "pacote": "Tuning Brothers — Sons Novos",
+  "versao": "1.0",
+  "idioma_falas": "pt-BR",
+  "musicas_alteradas": false,
+  "nota": "Nenhum arquivo musicas-*.js foi modificado. Pasta separada, integração opcional via INTEGRACAO.md.",
+  "arquivos": [
+    {
+      "caminho": "sons-novos/ambiente/agua-pocas.mp3",
+      "duracao_s": 8.05,
+      "bytes": 129192
+    },
+    {
+      "caminho": "sons-novos/ambiente/chuva.mp3",
+      "duracao_s": 10.03,
+      "bytes": 160957
+    },
+    {
+      "caminho": "sons-novos/ambiente/fogo.mp3",
+      "duracao_s": 8.05,
+      "bytes": 129192
+    },
+    {
+      "caminho": "sons-novos/ambiente/terra-cascalho.mp3",
+      "duracao_s": 8.05,
+      "bytes": 129192
+    },
+    {
+      "caminho": "sons-novos/colisao/batida-forte.mp3",
+      "duracao_s": 2.04,
+      "bytes": 33061
+    },
+    {
+      "caminho": "sons-novos/colisao/batida-leve.mp3",
+      "duracao_s": 1.52,
+      "bytes": 24702
+    },
+    {
+      "caminho": "sons-novos/colisao/explosao.mp3",
+      "duracao_s": 3.03,
+      "bytes": 48944
+    },
+    {
+      "caminho": "sons-novos/colisao/pipoco-escape.mp3",
+      "duracao_s": 1.04,
+      "bytes": 17179
+    },
+    {
+      "caminho": "sons-novos/eventos/freio-mao-arrebentou.mp3",
+      "duracao_s": 2.04,
+      "bytes": 33061
+    },
+    {
+      "caminho": "sons-novos/eventos/limpador-quebrado.mp3",
+      "duracao_s": 3.03,
+      "bytes": 48944
+    },
+    {
+      "caminho": "sons-novos/eventos/pane-eletrica.mp3",
+      "duracao_s": 3.03,
+      "bytes": 48944
+    },
+    {
+      "caminho": "sons-novos/eventos/pneu-furado-troca.mp3",
+      "duracao_s": 4.05,
+      "bytes": 65244
+    },
+    {
+      "caminho": "sons-novos/eventos/sirene-bombeiros.mp3",
+      "duracao_s": 6.03,
+      "bytes": 97009
+    },
+    {
+      "caminho": "sons-novos/eventos/turbo-estourado.mp3",
+      "duracao_s": 3.03,
+      "bytes": 48944
+    },
+    {
+      "caminho": "sons-novos/falas-eventos/freio-mao-arrebentou.wav",
+      "duracao_s": 2.48,
+      "bytes": 126800
+    },
+    {
+      "caminho": "sons-novos/falas-eventos/limpador-quebrado.wav",
+      "duracao_s": 2.56,
+      "bytes": 130640
+    },
+    {
+      "caminho": "sons-novos/falas-eventos/nando-religou-luzes.wav",
+      "duracao_s": 2.16,
+      "bytes": 111440
+    },
+    {
+      "caminho": "sons-novos/falas-eventos/pane-eletrica.wav",
+      "duracao_s": 1.36,
+      "bytes": 73040
+    },
+    {
+      "caminho": "sons-novos/falas-eventos/pneu-furado.wav",
+      "duracao_s": 2.4,
+      "bytes": 122960
+    },
+    {
+      "caminho": "sons-novos/falas-eventos/turbo-estourado.wav",
+      "duracao_s": 2.4,
+      "bytes": 122960
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap00/q00.wav",
+      "duracao_s": 7.92,
+      "bytes": 387920
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap00/q01.wav",
+      "duracao_s": 14.2,
+      "bytes": 689360
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap00/q02.wav",
+      "duracao_s": 3.2,
+      "bytes": 161360
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap00/q03.wav",
+      "duracao_s": 7.72,
+      "bytes": 378320
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap00/q04.wav",
+      "duracao_s": 5.72,
+      "bytes": 282320
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap00/q05.wav",
+      "duracao_s": 2.24,
+      "bytes": 115280
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap00/q06.wav",
+      "duracao_s": 3.12,
+      "bytes": 157520
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap01/q00.wav",
+      "duracao_s": 10.04,
+      "bytes": 489680
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap01/q01.wav",
+      "duracao_s": 2.44,
+      "bytes": 124880
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap01/q02.wav",
+      "duracao_s": 7.8,
+      "bytes": 382160
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap01/q03.wav",
+      "duracao_s": 1.84,
+      "bytes": 96080
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap01/q04.wav",
+      "duracao_s": 3.56,
+      "bytes": 178640
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap01/q05.wav",
+      "duracao_s": 5.8,
+      "bytes": 286160
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap01/q06.wav",
+      "duracao_s": 4.6,
+      "bytes": 228560
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap02/q00.wav",
+      "duracao_s": 6.72,
+      "bytes": 330320
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap02/q01.wav",
+      "duracao_s": 6.08,
+      "bytes": 299600
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap02/q02.wav",
+      "duracao_s": 6.12,
+      "bytes": 301520
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap02/q03.wav",
+      "duracao_s": 3.8,
+      "bytes": 190160
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap02/q04.wav",
+      "duracao_s": 1.2,
+      "bytes": 65360
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap02/q05.wav",
+      "duracao_s": 4.48,
+      "bytes": 222800
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap02/q06.wav",
+      "duracao_s": 3.76,
+      "bytes": 188240
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap02/q07.wav",
+      "duracao_s": 5.08,
+      "bytes": 251600
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap03/q00.wav",
+      "duracao_s": 8.96,
+      "bytes": 437840
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap03/q01.wav",
+      "duracao_s": 3.04,
+      "bytes": 153680
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap03/q02.wav",
+      "duracao_s": 5.92,
+      "bytes": 291920
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap03/q03.wav",
+      "duracao_s": 3.08,
+      "bytes": 155600
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap03/q04.wav",
+      "duracao_s": 2.72,
+      "bytes": 138320
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap03/q05.wav",
+      "duracao_s": 5.56,
+      "bytes": 274640
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap03/q06.wav",
+      "duracao_s": 4.72,
+      "bytes": 234320
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap03/q07.wav",
+      "duracao_s": 1.28,
+      "bytes": 69200
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap03/q08.wav",
+      "duracao_s": 3.52,
+      "bytes": 176720
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap04/q00.wav",
+      "duracao_s": 9.28,
+      "bytes": 453200
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap04/q01.wav",
+      "duracao_s": 6.12,
+      "bytes": 301520
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap04/q02.wav",
+      "duracao_s": 5.56,
+      "bytes": 274640
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap04/q03.wav",
+      "duracao_s": 2.96,
+      "bytes": 149840
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap04/q04.wav",
+      "duracao_s": 4.04,
+      "bytes": 201680
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap04/q05.wav",
+      "duracao_s": 3.32,
+      "bytes": 167120
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap04/q06.wav",
+      "duracao_s": 4.4,
+      "bytes": 218960
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap05/q00.wav",
+      "duracao_s": 6.48,
+      "bytes": 318800
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap05/q01.wav",
+      "duracao_s": 2.32,
+      "bytes": 119120
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap05/q02.wav",
+      "duracao_s": 6.84,
+      "bytes": 336080
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap05/q03.wav",
+      "duracao_s": 4.2,
+      "bytes": 209360
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap05/q04.wav",
+      "duracao_s": 2.48,
+      "bytes": 126800
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap05/q05.wav",
+      "duracao_s": 6.76,
+      "bytes": 332240
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap05/q06.wav",
+      "duracao_s": 2.48,
+      "bytes": 126800
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap05/q07.wav",
+      "duracao_s": 2.6,
+      "bytes": 132560
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap06/q00.wav",
+      "duracao_s": 8.32,
+      "bytes": 407120
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap06/q01.wav",
+      "duracao_s": 3.08,
+      "bytes": 155600
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap06/q02.wav",
+      "duracao_s": 6.76,
+      "bytes": 332240
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap06/q03.wav",
+      "duracao_s": 3.4,
+      "bytes": 170960
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap06/q04.wav",
+      "duracao_s": 4.56,
+      "bytes": 226640
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap06/q05.wav",
+      "duracao_s": 3.4,
+      "bytes": 170960
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap06/q06.wav",
+      "duracao_s": 3.32,
+      "bytes": 167120
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap07/q00.wav",
+      "duracao_s": 7.92,
+      "bytes": 387920
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap07/q01.wav",
+      "duracao_s": 2.0,
+      "bytes": 103760
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap07/q02.wav",
+      "duracao_s": 5.96,
+      "bytes": 293840
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap07/q03.wav",
+      "duracao_s": 3.0,
+      "bytes": 151760
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap07/q04.wav",
+      "duracao_s": 2.16,
+      "bytes": 111440
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap07/q05.wav",
+      "duracao_s": 3.32,
+      "bytes": 167120
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap07/q06.wav",
+      "duracao_s": 4.64,
+      "bytes": 230480
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap08/q00.wav",
+      "duracao_s": 5.44,
+      "bytes": 268880
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap08/q01.wav",
+      "duracao_s": 2.2,
+      "bytes": 113360
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap08/q02.wav",
+      "duracao_s": 4.84,
+      "bytes": 240080
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap08/q03.wav",
+      "duracao_s": 2.72,
+      "bytes": 138320
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap08/q04.wav",
+      "duracao_s": 2.32,
+      "bytes": 119120
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap08/q05.wav",
+      "duracao_s": 2.44,
+      "bytes": 124880
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap08/q06.wav",
+      "duracao_s": 2.76,
+      "bytes": 140240
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap08/q07.wav",
+      "duracao_s": 4.0,
+      "bytes": 199760
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap09/q00.wav",
+      "duracao_s": 7.6,
+      "bytes": 372560
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap09/q01.wav",
+      "duracao_s": 3.08,
+      "bytes": 155600
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap09/q02.wav",
+      "duracao_s": 4.76,
+      "bytes": 236240
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap09/q03.wav",
+      "duracao_s": 3.68,
+      "bytes": 184400
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap09/q04.wav",
+      "duracao_s": 1.8,
+      "bytes": 94160
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap09/q05.wav",
+      "duracao_s": 3.52,
+      "bytes": 176720
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap09/q06.wav",
+      "duracao_s": 4.72,
+      "bytes": 234320
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap10/q00.wav",
+      "duracao_s": 9.16,
+      "bytes": 447440
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap10/q01.wav",
+      "duracao_s": 1.76,
+      "bytes": 92240
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap10/q02.wav",
+      "duracao_s": 2.92,
+      "bytes": 147920
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap10/q03.wav",
+      "duracao_s": 2.96,
+      "bytes": 149840
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap10/q04.wav",
+      "duracao_s": 4.72,
+      "bytes": 234320
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap10/q05.wav",
+      "duracao_s": 3.32,
+      "bytes": 167120
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap10/q06.wav",
+      "duracao_s": 4.28,
+      "bytes": 213200
+    },
+    {
+      "caminho": "sons-novos/falas-hq/cap10/q07.wav",
+      "duracao_s": 6.6,
+      "bytes": 324560
+    },
+    {
+      "caminho": "sons-novos/loops/ambiente/agua-pocas-loop.mp3",
+      "duracao_s": 3.03,
+      "bytes": 61171
+    },
+    {
+      "caminho": "sons-novos/loops/ambiente/chuva-loop.mp3",
+      "duracao_s": 3.03,
+      "bytes": 61171
+    },
+    {
+      "caminho": "sons-novos/loops/ambiente/fogo-loop.mp3",
+      "duracao_s": 3.03,
+      "bytes": 61171
+    },
+    {
+      "caminho": "sons-novos/loops/ambiente/terra-cascalho-loop.mp3",
+      "duracao_s": 3.03,
+      "bytes": 61171
+    },
+    {
+      "caminho": "sons-novos/loops/motor/motor-00-original-loop.mp3",
+      "duracao_s": 3.03,
+      "bytes": 61171
+    },
+    {
+      "caminho": "sons-novos/loops/motor/motor-01-4cil-turbo-loop.mp3",
+      "duracao_s": 3.03,
+      "bytes": 61171
+    },
+    {
+      "caminho": "sons-novos/loops/motor/motor-02-6cil-turbo-loop.mp3",
+      "duracao_s": 3.03,
+      "bytes": 61171
+    },
+    {
+      "caminho": "sons-novos/loops/motor/motor-03-v8-loop.mp3",
+      "duracao_s": 3.03,
+      "bytes": 61171
+    },
+    {
+      "caminho": "sons-novos/loops/motor/motor-04-v8-supercharger-loop.mp3",
+      "duracao_s": 3.03,
+      "bytes": 61171
+    },
+    {
+      "caminho": "sons-novos/loops/motor/motor-05-v10-loop.mp3",
+      "duracao_s": 3.03,
+      "bytes": 61171
+    },
+    {
+      "caminho": "sons-novos/loops/motor/motor-06-eletrico-loop.mp3",
+      "duracao_s": 3.03,
+      "bytes": 61171
+    },
+    {
+      "caminho": "sons-novos/loops/motor/motor-07-f1-loop.mp3",
+      "duracao_s": 3.03,
+      "bytes": 61171
+    },
+    {
+      "caminho": "sons-novos/loops/nitro/nitro-jato-loop.mp3",
+      "duracao_s": 3.03,
+      "bytes": 61171
+    },
+    {
+      "caminho": "sons-novos/loops/pneus/pneu-drift-loop.mp3",
+      "duracao_s": 3.03,
+      "bytes": 61171
+    },
+    {
+      "caminho": "sons-novos/loops/turbo/spool-nivel1-loop.mp3",
+      "duracao_s": 3.03,
+      "bytes": 61171
+    },
+    {
+      "caminho": "sons-novos/loops/turbo/spool-nivel2-loop.mp3",
+      "duracao_s": 3.03,
+      "bytes": 61171
+    },
+    {
+      "caminho": "sons-novos/loops/turbo/spool-nivel3-loop.mp3",
+      "duracao_s": 3.03,
+      "bytes": 61171
+    },
+    {
+      "caminho": "sons-novos/motor/motor-00-original.mp3",
+      "duracao_s": 8.05,
+      "bytes": 129192
+    },
+    {
+      "caminho": "sons-novos/motor/motor-01-4cil-turbo.mp3",
+      "duracao_s": 8.05,
+      "bytes": 129192
+    },
+    {
+      "caminho": "sons-novos/motor/motor-02-6cil-turbo.mp3",
+      "duracao_s": 8.05,
+      "bytes": 129192
+    },
+    {
+      "caminho": "sons-novos/motor/motor-03-v8.mp3",
+      "duracao_s": 8.05,
+      "bytes": 129192
+    },
+    {
+      "caminho": "sons-novos/motor/motor-04-v8-supercharger.mp3",
+      "duracao_s": 8.05,
+      "bytes": 129192
+    },
+    {
+      "caminho": "sons-novos/motor/motor-05-v10.mp3",
+      "duracao_s": 8.05,
+      "bytes": 129192
+    },
+    {
+      "caminho": "sons-novos/motor/motor-06-eletrico.mp3",
+      "duracao_s": 8.05,
+      "bytes": 129192
+    },
+    {
+      "caminho": "sons-novos/motor/motor-07-f1.mp3",
+      "duracao_s": 8.05,
+      "bytes": 129192
+    },
+    {
+      "caminho": "sons-novos/nitro/nitro-ativacao.mp3",
+      "duracao_s": 2.04,
+      "bytes": 33061
+    },
+    {
+      "caminho": "sons-novos/nitro/nitro-jato.mp3",
+      "duracao_s": 6.03,
+      "bytes": 97009
+    },
+    {
+      "caminho": "sons-novos/nitro/nitro-punch.mp3",
+      "duracao_s": 3.03,
+      "bytes": 48944
+    },
+    {
+      "caminho": "sons-novos/pit/pit-stop.mp3",
+      "duracao_s": 10.03,
+      "bytes": 160957
+    },
+    {
+      "caminho": "sons-novos/pneus/pneu-arrancada.mp3",
+      "duracao_s": 6.03,
+      "bytes": 97009
+    },
+    {
+      "caminho": "sons-novos/pneus/pneu-drift.mp3",
+      "duracao_s": 8.05,
+      "bytes": 129192
+    },
+    {
+      "caminho": "sons-novos/pneus/pneu-estourado.mp3",
+      "duracao_s": 2.04,
+      "bytes": 33061
+    },
+    {
+      "caminho": "sons-novos/pneus/pneu-freada.mp3",
+      "duracao_s": 6.03,
+      "bytes": 97009
+    },
+    {
+      "caminho": "sons-novos/turbo/flutter-nivel1.mp3",
+      "duracao_s": 2.04,
+      "bytes": 33061
+    },
+    {
+      "caminho": "sons-novos/turbo/flutter-nivel2.mp3",
+      "duracao_s": 2.04,
+      "bytes": 33061
+    },
+    {
+      "caminho": "sons-novos/turbo/flutter-nivel3.mp3",
+      "duracao_s": 2.04,
+      "bytes": 33061
+    },
+    {
+      "caminho": "sons-novos/turbo/spool-nivel1.mp3",
+      "duracao_s": 6.03,
+      "bytes": 97009
+    },
+    {
+      "caminho": "sons-novos/turbo/spool-nivel2.mp3",
+      "duracao_s": 6.03,
+      "bytes": 97009
+    },
+    {
+      "caminho": "sons-novos/turbo/spool-nivel3.mp3",
+      "duracao_s": 6.03,
+      "bytes": 97009
+    },
+    {
+      "caminho": "sons-novos/turbo/valvula-alivio.mp3",
+      "duracao_s": 1.52,
+      "bytes": 24702
+    },
+    {
+      "caminho": "sons-novos/turbo/wastegate.mp3",
+      "duracao_s": 5.04,
+      "bytes": 81127
+    },
+    {
+      "caminho": "sons-novos/ui/beep-verde.mp3",
+      "duracao_s": 1.52,
+      "bytes": 24702
+    },
+    {
+      "caminho": "sons-novos/ui/beep-vermelho.mp3",
+      "duracao_s": 0.52,
+      "bytes": 8820
+    },
+    {
+      "caminho": "sons-novos/ui/clique.mp3",
+      "duracao_s": 0.52,
+      "bytes": 8820
+    },
+    {
+      "caminho": "sons-novos/ui/hover.mp3",
+      "duracao_s": 0.52,
+      "bytes": 8820
+    }
+  ]
+}
