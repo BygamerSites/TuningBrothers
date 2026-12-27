@@ -981,14 +981,14 @@ function carrega(){const lisoB=motorBuf(.15),v8=motorBuf(.7);let z=0;
  let w=0,k=0;meu_.terra=canal(gera(3,()=>{w+=(R()-w)*.12;if(Math.random()<.006)k=.5+Math.random();k*=.985;return w*1.8+R()*k*.8}),'lowpass',2600);
  // cada adversário tem o seu timbre
  rivais=[[.7,1400],[1.22,3500],[.88,2000],[1.38,4500],[1.04,2600]].map(([k,f],i)=>Object.assign(canal(i%2?lisoB:v8,'lowpass',f),{k}))}
-function uma(nome,vol=1,rate=1){try{const b=(nome&&nome.buffer)?nome:S_[nome];if(!b||!A||(typeof mudo!=='undefined'&&mudo))return;const s=A.createBufferSource();s.buffer=b;s.playbackRate.value=rate;s.connect(no(vol));s.start()}catch(e){}}
+const __umaT={};function uma(nome,vol=1,rate=1){try{const _ag=performance.now();if(typeof nome==='string'&&__umaT[nome]&&_ag-__umaT[nome]<120)return;if(typeof nome==='string')__umaT[nome]=_ag}catch(e){}try{const b=(nome&&nome.buffer)?nome:S_[nome];if(!b||!A||(typeof mudo!=='undefined'&&mudo))return;const s=A.createBufferSource();s.buffer=b;s.playbackRate.value=rate;s.connect(no(vol));s.start()}catch(e){}}
 window.uma=uma;window.snFala=snFala;window.snEvento=snEvento;
 function liga(){if(A){A.state==='suspended'&&A.resume();if(!window.SN_PRONTO)snCarrega().catch(()=>{try{window.SN_PRONTO=false}catch(e){}});return}A=new(window.AudioContext||window.webkitAudioContext)();
  saida=A.createDynamicsCompressor();const geral=A.createGain();geral.gain.value=window.volFx??.7;geral.connect(A.destination);window.ganhoFx=geral;saida.connect(geral);
  nitroG=A.createGain();nitroG.gain.value=0;nitroG.connect(geral);assobio=no();osc_=A.createOscillator();osc_.connect(assobio);osc_.start();carrega();snCarrega().catch(()=>{try{window.SN_PRONTO=false}catch(e){}})}
 addEventListener('pointerdown',liga,true);addEventListener('keydown',liga,true);
 // menus: passar o mouse e selecionar
-let ultimo,__hovT=0;document.addEventListener('pointerover',e=>{const b=e.target.closest?.('button,input,img');if(b&&b!==ultimo){ultimo=b;const agora=performance.now();if(agora-__hovT>700){__hovT=agora;if(window.SN_OK&&SN_OK.hover)uma('hover',.85,1);else bip(1150,.04,.05)}}});
+let ultimo,__hovT=0;document.addEventListener('pointerover',e=>{const b=e.target.closest?.('button,input,img');if(b&&b!==ultimo){ultimo=b;const agora=performance.now();if(agora-__hovT>1500){__hovT=agora;bip(1150,.04,.05)}}});
 let __clkT=0;document.addEventListener('click',e=>{if(e.target.closest?.('button')){const agora=performance.now();if(agora-__clkT<250)return;__clkT=agora;if(window.SN_OK&&SN_OK.clique)uma('clique',.95,1);else bip(520,.11,.14,'square',1040)}},true);
 // cilindros, grave (dB), brilho, giro máximo, afinação (menor = mais grosso)
 const tipo=n=>/l[eé]tric/i.test(n)?{e:1}:/V12/i.test(n)?{br:1.5,max:8800,k:1.22,gr:0}:/V10/i.test(n)?{br:1.4,max:8600,k:1.1,gr:2}:/super/i.test(n)?{br:1,max:6500,k:.7,gr:11,sc:1}:/V8/i.test(n)?{br:.8,max:6200,k:.75,gr:10}:/6/.test(n)?{br:1.1,max:7800,k:.95,gr:4,tb:1}:/turbo/i.test(n)?{br:1.2,max:7200,k:1.12,gr:1,tb:1}:{br:.8,max:6500,k:1,gr:2};
