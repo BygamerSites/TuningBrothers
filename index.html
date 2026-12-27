@@ -1043,8 +1043,10 @@ setInterval(()=>{if(!A||!meu_||!rivais.length)return;const on=dirigindo&&!pausad
   poe(c.g.gain,t<corte?.15:(acel?.75:.4)+roncoArr*.5,.04);
   const carga=acel&&v>9&&tempo>2?Math.min(1,(v-9)/18):0;boost+=(carga-boost)*(carga>boost?.025:.15);
   osc_.type=m.sc?'triangle':'sine';
-  if(temTurbo){poe(osc_.frequency,(1600+boost*3800)*(1.12-tam*.14));poe(assobio.gain,boost*boost*.0015);poe(c.ar.g.gain,0);if(acel0&&!acel&&boost>.25){sopro(tam);boost=0}}
-  else if(m.sc){poe(osc_.frequency,500+giro*2600);poe(assobio.gain,acel?.06:.02)}else poe(assobio.gain,0)}
+  // GRITO do supercharger tem prioridade: se o carro tem supercharger equipado, ele grita mesmo com turbo junto
+  if(m.sc){poe(osc_.frequency,700+giro*3400+(acel?600:0));poe(assobio.gain,acel?.22:.07)}
+  else if(temTurbo){poe(osc_.frequency,(1600+boost*3800)*(1.12-tam*.14));poe(assobio.gain,boost*boost*.0015);poe(c.ar.g.gain,0);if(acel0&&!acel&&boost>.25){sopro(tam);boost=0}}
+  else poe(assobio.gain,0)}
  acel0=acel;
  // ronco de arrancada: segurando o acelerador parado/baixa velocidade, o giro sobe e ronca; soltando, cai
  acelT=acel?acelT+0.033:0;
