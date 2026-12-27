@@ -82,8 +82,30 @@ function lobby(){const p=pagina('Sala de espera'),c=sala.cfg;
  else E('p',p,'Esperando o dono iniciar…');
  E('button',p,'Sair da sala',()=>sair())}
 
+// ---------- dano e destroços ----------
+function pintaDano(g,dano,queimado){g?.traverse(m=>{if(!m.isMesh||!m.material.color)return;const u=m.userData;u.c0=u.c0||m.material.color.clone();u.r0=u.r0||m.rotation.clone();
+ m.material.color.copy(u.c0).multiplyScalar(queimado?.22:1-dano*.005);m.rotation.copy(u.r0);if(dano>35&&/dianteira|capo|aerofolio/.test(u.k)){m.rotation.z+=.06*dano/50;m.rotation.x+=.08*dano/50}m.visible=!(dano>70&&/dianteira|saia/.test(u.k))})}
+const CORES=[0xff3b00,0xff8a00,0xffd21e],al=()=>Math.random()-.5;
+function destroco(g,m){const caminhao_=caminhao.clone(),gente_=bombeiros.map(b=>b.clone());caminhao_.visible=false;gente_.forEach(b=>b.visible=false);mapa.add(caminhao_,...gente_);
+ pintaDano(g,100,true);
+ if(m.tipo==='pneu')g?.traverse(w=>{if(!w.userData.roda)return;const p=w.position;w.position.set(p.x*1.5,.2,p.z*1.9);w.rotation.set(Math.PI/2,0,0)});
+ for(let i=0;i<50;i++)faisca(m.x,m.y+1,m.z,i%4?CORES[i%3]:0x222222,.2+Math.random()*.4,al()*18,4+Math.random()*10,al()*18,1);
+ return{...m,t0:performance.now(),caminhao_,gente_}}
+function removeDestroco(d){if(d)mapa.remove(d.caminhao_,...d.gente_)}
+// onde o carro destruído fica: quem caiu no cânion fica capotado
+const deita=(g,carroceria,m)=>{const caiu=m.tipo==='caiu';g.position.set(m.x,m.y+(caiu?1.6:.14),m.z);carroceria?.rotation.set(caiu?Math.PI:0,m.a,0,'YZX')};
+function anima(d){const t=(performance.now()-d.t0)/1000,{x,y,z,a}=d,fx=Math.cos(a),fz=-Math.sin(a),forca=t<4?1:Math.max(0,1-(t-4)/3);
+ for(let i=0;i<4*forca;i++)faisca(x+al()*3,y+.9+al(),z+al()*1.6,CORES[i%3],.25+Math.random()*.4*forca,al()*2,12,al()*2,.45);
+ if(Math.random()<(t<7?.3:.05))faisca(x+al()*2,y+2,z+al()*2,0x333338,.7,al()*2,16,al()*2,1.2);
+ const chega=Math.min(1,t/2.5),dist=11+40*(1-chega)*(1-chega);d.caminhao_.visible=true;d.caminhao_.position.set(x-fx*dist,chao(x-fx*dist,z-fz*dist),z-fz*dist);d.caminhao_.rotation.y=a;
+ if(t>2.5)d.gente_.forEach((b,i)=>{const l=i?1:-1,k=Math.min(1,(t-2.5)/.8),bx_=x-fx*(9-k*4)-fz*l*3.5,bz=z-fz*(9-k*4)+fx*l*3.5,h=Math.atan2(-(z-bz),x-bx_),g=chao(bx_,bz);b.visible=true;b.position.set(bx_,g,bz);b.rotation.y=h;
+  if(t>3.3&&t<7&&Math.random()<.7)faisca(bx_+Math.cos(h),g+1.3,bz-Math.sin(h),Math.random()<.7?0x4fb8ff:0xdff4ff,.18,Math.cos(h)*11+al()*2,6+al()*2,-Math.sin(h)*11+al()*2,.45)})}
+const riscos=()=>carro.children.filter(m=>m.userData.risco);
+function poeRiscos(g,lista){if(!g)return;g.children.filter(m=>m.userData.risco).forEach(m=>g.remove(m));
+ for(const[x,y,z,rz,w]of lista.slice(0,24)){const m=obj(new T.BoxGeometry(+w||.5,.025,.02),new T.MeshBasicMaterial({color:0xd8d8d8}),+x,+y,+z,g);m.rotation.z=+rz;m.userData.risco=1}}
+
 // ---------- corrida ----------
-function modelo(cfg){const s0=S,c0=carro;S=JSON.parse(JSON.stringify(cfg));carro=null;montar();const g=carro;sc.remove(g);S=s0;carro=c0;recolor();return g}
+function modelo(cfg){const s0=S,c0=carro,ceu=$('v').style.background;S=JSON.parse(JSON.stringify(cfg));carro=null;montar();const g=carro;sc.remove(g);S=s0;carro=c0;recolor();$('v').style.background=ceu;return g}
 function esconde(on){for(const b of menuP.querySelectorAll('button'))if(/Reiniciar|Trocar mapa|Voltar à garagem/.test(b.textContent))b.style.display=on?'none':'';sairB.style.display=on?'':'none'}
 function largar(){const c=sala.cfg;d.hidden=true;tela(0);
  antes={S,atual,hist:window.HIST};window.HIST={grava(){}};S=meuCarro();S.var=c.vari;S.noite=false;atual=c.pista;montado='';montar();
@@ -95,22 +117,29 @@ function largar(){const c=sala.cfg;d.hidden=true;tela(0);
   const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(tag),transparent:true,depthWrite:false}));s.scale.set(5,1.25,1);s.position.y=3;g.add(s);g.visible=false;mapa.add(g);
   R_.outros[j.id]={g,nome:j.nome,x:0,y:0,z:0,a:0,pr:0}}
  if(host)R_.relogio=setInterval(()=>{if(R_.inicio&&performance.now()-R_.inicio>c.limite*60000+1000)fecha();else if(!R_.inicio&&tempo>=0)R_.inicio=performance.now()},500)}
-function chegou(m){const o=R_?.outros[m.id];if(!o)return;Object.assign(o,{tx:+m.x,ty:+m.y,tz:+m.z,ta:+m.a,pr:+m.pr,acabou:m.acabou});if(!o.g.visible){o.x=o.tx;o.y=o.ty;o.z=o.tz;o.a=o.ta;o.g.visible=true}}
-function tira(id){const o=R_?.outros[id];if(o){mapa.remove(o.g);delete R_.outros[id]}}
-function acaba(explodiu){if(!R_||R_.fim)return;R_.fim=true;carro.visible=false;
- manda({t:'fim',tempo:explodiu||!R_.inicio?null:(performance.now()-R_.inicio)/1000,pr:progresso(),explodiu});
- if(R_){R_.botao=E('button',$('d'),'',()=>R_.ver++);R_.botao.id='assiste'}}
+function chegou(m){const o=R_?.outros[m.id];if(!o)return;Object.assign(o,{tx:+m.x,ty:+m.y,tz:+m.z,ta:+m.a,pr:+m.pr,acabou:m.acabou});if(!o.g.visible){o.x=o.tx;o.y=o.ty;o.z=o.tz;o.a=o.ta;o.g.visible=true}
+ const c=o.g.children.find(f=>!f.isSprite);if(o.des)return;
+ if(m.rs)poeRiscos(c?.children[0],m.rs);
+ if(+m.dn!==(o.dn||0)){o.dn=+m.dn||0;pintaDano(c,o.dn)}
+ if(m.mo){o.des=destroco(c,m.mo);deita(o.g,c,o.des)}}
+function tira(id){const o=R_?.outros[id];if(o){mapa.remove(o.g);removeDestroco(o.des);delete R_.outros[id]}}
+function acaba(morte){const r=R_;if(!r||r.fim)return;r.fim=true;
+ const res={t:'fim',tempo:morte||!r.inicio?null:(performance.now()-r.inicio)/1000,pr:progresso(),explodiu:morte};
+ if(morte){r.morto={tipo:morte,x:px,y:morte==='caiu'?chao(px,pz):cy,z:pz,a:ang};queda=0;vel=vx=vz=0;r.des=destroco(carro,r.morto);deita(carro,carro,r.morto);r.envio=0}
+ else carro.visible=false;
+ manda(res);
+ if(R_===r){r.botao=E('button',$('d'),'',()=>r.ver++);r.botao.id='assiste';r.botao.hidden=true}}
 const progresso=()=>R_.cfg.modo==='drift'?pontos|0:prog|0;
-function terminou(m){if(!R_)return;R_.res[m.id]=m;confere()}
-function confere(){if(host&&R_&&sala.jogadores.every(j=>R_.res[j.id]))fecha()}
+function terminou(m){if(!R_)return;R_.res[m.id]=m;if(m.explodiu)R_.mortoAte=performance.now()+8000;confere()}
+function confere(){const r=R_;if(host&&r&&sala.jogadores.every(j=>r.res[j.id]))setTimeout(()=>{if(R_===r&&sala)fecha()},Math.max(0,(r.mortoAte||0)-performance.now()))}
 function fecha(){const lista=sala.jogadores.map(j=>{const r=R_.res[j.id]||{},o=R_.outros[j.id];return{nome:j.nome,carro:j.nomeCarro,tempo:r.tempo??null,pr:r.pr??(j.id==='h'?progresso():o?.pr||0),explodiu:r.explodiu||false}})
   .sort((a,b)=>(a.tempo??1e9)-(b.tempo??1e9)||b.pr-a.pr);
  sala.correndo=false;todos({t:'res',lista});podio(lista);todos({t:'sala',sala})}
-function volta(){if(!R_)return;clearInterval(R_.relogio);Object.keys(R_.outros).forEach(tira);R_.botao?.remove();R_=null;window.ON=null;esconde(false);carro.visible=true;window.HIST=antes.hist;modo(false);
+function volta(){if(!R_)return;clearInterval(R_.relogio);Object.keys(R_.outros).forEach(tira);removeDestroco(R_.des);R_.botao?.remove();R_=null;window.ON=null;esconde(false);carro.visible=true;window.HIST=antes.hist;modo(false);
  S=antes.S;atual=antes.atual;montado='';montar();ui();tela(2)}
 function podio(lista){volta();const p=pagina('Resultado'),pod=E('div',p,null,null,'pod');
  [1,0,2].forEach(i=>{const r=lista[i];if(!r)return;const b=E('div',pod,`${i+1}º ${r.nome}`);b.style.height=[130,100,80][i]+'px'});
- lista.forEach((r,i)=>E('div',p,`${i+1}º ${r.nome} (${r.carro}): ${r.tempo!=null?tempoTxt(r.tempo):r.explodiu==='pneu'?'pneus estourados':r.explodiu?'carro explodiu':'não terminou'}`));
+ lista.forEach((r,i)=>E('div',p,`${i+1}º ${r.nome} (${r.carro}): ${r.tempo!=null?tempoTxt(r.tempo):r.explodiu==='pneu'?'pneus estourados':r.explodiu==='caiu'?'caiu no cânion':r.explodiu?'carro explodiu':'não terminou'}`));
  E('button',p,'Voltar para a sala',lobby,'p');E('button',p,'Sair da sala',()=>sair())}
 
 const API={
@@ -118,21 +147,28 @@ const API={
   transito.forEach(q=>q.g.visible=false);
   if(tempo>=0&&!r.inicio)r.inicio=agora;
   for(const o of Object.values(r.outros)){if(!o.g.visible)continue;const k=.25;o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k;o.z+=(o.tz-o.z)*k;o.a+=Math.atan2(Math.sin(o.ta-o.a),Math.cos(o.ta-o.a))*k;
-   o.g.position.set(o.x,o.y,o.z);o.g.children[0].rotation.y=o.a;
-   if(c.colisao&&!r.fim&&!o.acabou&&Math.abs(o.y-cy)<1.8){const dx=px-o.x,dz=pz-o.z,dist=Math.hypot(dx,dz);if(dist<2.8&&dist>0){px+=dx/dist*(2.8-dist)*.6;pz+=dz/dist*(2.8-dist)*.6;vel*=.97}}}
+   if(o.des){anima(o.des);o.x=o.des.x;o.y=o.des.y;o.z=o.des.z}else{o.g.position.set(o.x,o.y,o.z);o.g.children[0].rotation.y=o.a;
+    if(o.dn>35&&Math.random()<o.dn/250)faisca(o.x+Math.cos(o.a)*1.5,o.y+1.3,o.z-Math.sin(o.a)*1.5,o.dn>70?0x222222:0x999999,.35,al(),12,al(),.7)}
+   if(c.colisao&&!r.fim&&(!o.acabou||o.des)&&Math.abs(o.y-cy)<1.8){const dx=px-o.x,dz=pz-o.z,dist=Math.hypot(dx,dz);if(dist<2.8&&dist>0){px+=dx/dist*(2.8-dist)*.6;pz+=dz/dist*(2.8-dist)*.6;vel*=.97}}}
   if(!r.fim&&tempo>0&&(c.modo==='drift'?pontos>=c.meta:prog>=(pista.ab?N-6:N*c.voltas)))acaba(false);
   if(R_!==r)return;
-  if(agora-r.envio>66){r.envio=agora;manda({t:'p',x:px,y:cy,z:pz,a:ang,pr:progresso(),acabou:r.fim})}
+  if(agora-r.envio>66){r.envio=agora;const m={t:'p',x:px,y:cy,z:pz,a:ang,pr:progresso(),acabou:r.fim,dn:dano,mo:r.morto},rs=riscos();
+   if(rs.length!==(r.nr||0)){r.nr=rs.length;m.rs=rs.map(q=>[q.position.x,q.position.y,q.position.z,q.rotation.z,q.geometry.parameters.width])}manda(m)}
   const resta=r.inicio?Math.max(0,c.limite*60-(agora-r.inicio)/1000):c.limite*60,lugar=1+Object.values(r.outros).filter(o=>o.pr>progresso()).length;
   let txt=c.modo==='drift'?`${pontos|0} / ${c.meta} pts`:`${lugar}º`+(pista.ab?'':`  volta ${Math.min(c.voltas,Math.max(1,Math.floor(prog/N)+1))}/${c.voltas}`);
-  if(r.fim){vel=vx=vz=0;for(const k in tecla)tecla[k]=0;
+  const vendo=r.morto&&agora-r.des.t0<8000;
+  if(r.morto){const m=r.morto;px=m.x;pz=m.z;cy=m.y;ang=m.a;queda=0;deita(carro,carro,m);anima(r.des)}
+  if(vendo){vel=vx=vz=0;const g=r.morto.a+Math.PI*.6+(agora-r.des.t0)/3000,m=r.morto;cam.position.set(m.x+Math.cos(g)*16,m.y+6,m.z-Math.sin(g)*16);cam.lookAt(m.x,m.y+1.2,m.z);
+   txt='Bombeiros a caminho!';r.botao&&(r.botao.hidden=true)}
+  else if(r.fim){vel=vx=vz=0;for(const k in tecla)tecla[k]=0;
    const vivos=Object.values(r.outros).filter(o=>o.g.visible&&!o.acabou),o=vivos[r.ver%(vivos.length||1)];
    if(o){const fx=Math.cos(o.a),fz=-Math.sin(o.a);cam.position.set(o.x-fx*11,o.y+5,o.z-fz*11);cam.lookAt(o.x,o.y+1.2,o.z)}
    txt=o?'Assistindo '+o.nome:'Esperando os outros…';if(r.botao){r.botao.textContent='Ver outro piloto';r.botao.hidden=vivos.length<2}}
   hud.textContent=(tempo<0?Math.ceil(-tempo)+'… ':'')+txt+'  '+tempoTxt(resta).split('.')[0]}};
 
 const fimJogo=fim;fim=function(ok,msg){if(!R_)return fimJogo(ok,msg);
- if(/destru/.test(msg))acaba(true);else if(/estour/.test(msg))acaba('pneu');else if(/caiu/.test(msg)){const q=pista.P[idx],n=pista.P[(idx+1)%pista.N];poeCarro(q.x,q.z,Math.atan2(-(n.z-q.z),n.x-q.x))}};
+ if(/destru/.test(msg))acaba(true);else if(/estour/.test(msg))acaba('pneu');else if(/caiu/.test(msg))acaba('caiu')};
+const danifica0=danificar;danificar=v=>{if(!R_?.fim)danifica0(v)};
 function sair(msg){const p=peer;peer=null;conn=null;conns={};sala=null;host=false;if(R_)volta();p?.destroy();inicio(msg)}
 function fechar(){d.hidden=true;tela(2)}
 const sairB=document.createElement('button');sairB.textContent='Sair da sala';sairB.style.display='none';sairB.onclick=()=>{pausa(false);sair()};menuP.appendChild(sairB);

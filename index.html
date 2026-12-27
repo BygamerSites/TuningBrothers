@@ -530,7 +530,7 @@ function trafego(dt){tempo+=dt;avisoT-=dt;const vai=tempo>0,f=Math.exp(-2*dt);if
    if(pneu<=0)fim(false,'Pneus estourados')}
    const noBox=px<-69&&px>-91&&pz>pista.hw+3&&pz<pista.hw+13;
    if(noBox&&Math.abs(vel)<4&&pneu<95&&vai){box+=dt;vel=vx=vz=0;if(box>3){pneu=100;dano=0;mostraDano();parou=true;box=0;aviso='PNEUS NOVOS!';avisoT=2}}else box=0;somPit(box>0);
-   carro.children.forEach(w=>{if(w.userData.roda)w.scale.setScalar(box>.6&&box<2.4?.001:1)})}
+   carro.children.forEach(w=>{if(!w.userData.roda)return;w.userData.e=w.userData.e||w.scale.clone();w.scale.copy(w.userData.e).multiplyScalar(box>.6&&box<2.4?.001:1)})}
   if(!window.ON&&(prog>=(pista.ab?N-6:N*3)||(atual===3&&pontos>=5000))){const dq=atual===0&&!parou,ok=!dq&&(atual===3?pontos>=5000:lugar===1);
    fim(ok,dq?'Desclassificado: faltou trocar os pneus':atual===3?`${pontos|0} pontos (meta: 5000)`:`${lugar}º lugar`)}
   if(0){aviso=atual===0&&!parou?'DESCLASSIFICADO: faltou trocar pneus':atual===3?`FIM! ${pontos|0} pontos`:`CHEGOU em ${lugar}º!`;avisoT=4;const a=aviso;larga();aviso=a}}
@@ -878,11 +878,19 @@ danificar=v=>{if(!S.f1)dano_(v)};novoCarro=(m,n)=>Object.assign(novo0(m,n),{f1:f
 window.HISTORIA={H,nomeCarro};const painel0=painel;painel=()=>{painel0();if(S.f1)$('info').querySelector('b').textContent='F1'};
 // código: na tela do Play, apertar T e digitar HESOYAM
 let digitado='';addEventListener('keydown',e=>{if($('m').hidden||$('m1').hidden||dirigindo){digitado='';return}
- digitado=(digitado+e.key.toLowerCase()).slice(-8);if(digitado!=='thesoyam')return;digitado='';
+ digitado=(digitado+e.key.toLowerCase()).slice(-8);if(digitado!=='thesoyam')return;digitado='';ativaCheat()});
+function ativaCheat(){
  try{localStorage.setItem('f1','1')}catch(x){}window.f1ok=true;
  if(!H.at){const l=livre;livre=l||S;H.at='2,0';H.carros[H.at]=novoCarro(2,0);livre=l}H.carros[H.at].f1=true;Object.assign(H,{f:10,hq:1,inf:true,d:999999999});grava();
  const a=novo('position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;background:#000d;color:#4f8;font:bold 16px sans-serif;padding:10px 16px;border-radius:8px','',document.body);
- a.textContent='Código ativado: história 100%, grana infinita e F1 liberado';setTimeout(()=>a.remove(),3500)});
+ a.textContent='Código ativado: história 100%, grana infinita e F1 liberado';setTimeout(()=>a.remove(),3500)}
+// botão Cheats: funciona no celular, sem teclado físico
+(()=>{const bt=document.createElement('button'),cx=document.createElement('div'),i=document.createElement('input'),ok=document.createElement('button');
+ bt.textContent='Cheats';ok.textContent='OK';i.placeholder='Digite o código';i.setAttribute('aria-label','Código de cheat');i.autocomplete='off';i.autocapitalize='off';i.spellcheck=false;
+ cx.style.cssText='display:none;gap:6px;margin-top:6px';i.style.cssText='font:inherit;font-size:20px;padding:6px 10px;width:200px;color:#eef;background:#24204a;border:1px solid #45407a;border-radius:4px';
+ const envia=()=>{if(/^t?hesoyam$/i.test(i.value.trim())){i.value='';cx.style.display='none';i.blur();ativaCheat()}else{i.value='';i.placeholder='Código inválido'}};
+ bt.onclick=()=>{const abre=cx.style.display==='none';cx.style.display=abre?'flex':'none';if(abre)i.focus()};ok.onclick=envia;
+ i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')envia()};cx.append(i,ok);$('m1').append(bt,cx)})();
 })();
 </script>
 <script>
