@@ -1536,14 +1536,14 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const U={uFp:{value:V()},uFd:{value:V(1,0,0)},uFi:{value:0},uToon:{value:1}};
 window.LUZ=s=>{const fim='gl_FragColor = vec4( outgoingLight, diffuseColor.a );';
  if(!s.fragmentShader.includes(fim)||!s.vertexShader.includes('#include <project_vertex>'))return;
- if(window.LEVE){s.uniforms.uToon=U.uToon;s.fragmentShader='uniform float uToon;\n'+s.fragmentShader.replace(fim,'if(uToon>.5)outgoingLight=floor(outgoingLight*4.+.5)/4.;\n'+fim);return}
+ if(window.LEVE){s.uniforms.uToon=U.uToon;s.fragmentShader='uniform float uToon;\n'+s.fragmentShader.replace(fim,'if(uToon>.5){outgoingLight=floor(outgoingLight*4.+.5)/4.;float l_=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=max(mix(vec3(l_),outgoingLight,1.35),0.);if(l_<.2&&length(mod(gl_FragCoord.xy,6.)-3.)<1.5)outgoingLight*=.78;}\n'+fim);return}
  Object.assign(s.uniforms,U);
  s.vertexShader='varying vec3 vWp;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 wp_=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwp_=instanceMatrix*wp_;\n#endif\nvWp=(modelMatrix*wp_).xyz;');
  s.fragmentShader='varying vec3 vWp;uniform vec3 uFp,uFd;uniform float uFi,uToon;\n'+s.fragmentShader.replace(fim,`vec3 df=vWp-uFp;float dl=length(df);
  float facho=smoothstep(.84,.97,dot(df/max(dl,.01),uFd))*clamp(1.-dl/60.,0.,1.)*smoothstep(.3,2.,dl);
  outgoingLight+=(diffuseColor.rgb+.04)*vec3(1.,.92,.72)*facho*uFi*2.4;
  if(uToon>.5){float l=max(dot(outgoingLight,vec3(.3,.59,.11)),.001),b=l<.16?.14:l<.38?.33:l<.66?.6:.92;vec3 q=outgoingLight*(b/l);q=max(mix(vec3(dot(q,vec3(.33))),q,1.4),0.);
-  if(l<.34&&length(mod(gl_FragCoord.xy,6.)-3.)<1.7)q*=.62;outgoingLight=q;}
+  if(l<.2&&length(mod(gl_FragCoord.xy,6.)-3.)<1.5)q*=.78;outgoingLight=q;}
  `+fim)};
 T.Material.prototype.onBeforeCompile=window.LUZ;
 sc.traverse(o=>{if(o.material)o.material.needsUpdate=true});
@@ -1587,7 +1587,7 @@ R.render=(cen,c)=>{if(cen!==sc||c!==cam)return render3(cen,c);
   const fogo=m.color.r>.9&&m.color.b<.35;m.map=toon?(fogo?chamaT:nuvem):s.orig;
   if(toon){if(m.blending!==T.NormalBlending){s.ad=1;m.blending=T.NormalBlending}m.alphaTest=.05;m.opacity=Math.max(m.opacity,.85)*(u.t>.6&&!u.fuma?.6:1)}
   else{m.alphaTest=0;if(s.ad){m.blending=T.AdditiveBlending;s.ad=0}}}
- if(!toon||window.semTraco||LEVE)return render3(cen,c);
+ if(!toon||window.semTraco)return render3(cen,c);
  R.getDrawingBufferSize(tam);if(alvo.width!==tam.x||alvo.height!==tam.y){alvo.setSize(tam.x,tam.y);mat.uniforms.px.value.set(1/tam.x,1/tam.y)}
  mat.uniforms.n.value=c.near;mat.uniforms.f.value=c.far;
  R.setRenderTarget(alvo);R.clear();render3(cen,c);R.setRenderTarget(null);render3(cena2,cam2)};
@@ -1735,6 +1735,7 @@ function abre(total){
  for(const tipo of['keydown','keyup'])addEventListener(tipo,e=>{e.preventDefault();e.stopImmediatePropagation();tecla_({tipo,key:e.key,code:e.code,shift:e.shiftKey})},true);
  if(total>2)(function le(){const g=[...navigator.getGamepads()].find(Boolean);manda(3,{t:'pad',pad:g?{id:g.id,index:0,connected:true,mapping:g.mapping,axes:[...g.axes],buttons:g.buttons.map(b=>({pressed:b.pressed,value:b.value}))}:null});requestAnimationFrame(le)})()}
 for(const[t,n]of[['Tela dividida: 2 no teclado',2],['Tela dividida: 3 (2 teclado + controle)',3]]){const b=document.createElement('button');b.textContent=t;b.onclick=()=>abre(n);$('m1').appendChild(b)}
+$('m').style.overflowY='auto';$('m').style.maxHeight='100%';
 })();
 </script>
 </body></html>
