@@ -723,7 +723,7 @@ function dirigir(t){const dt=Math.min(.05,(t-antes)/1000||.016);
  if(gp&&Math.abs(gp.axes[0])>.15)dir=-gp.axes[0];const freio=tecla[' ']||bt(0);if(bt(14)||bt(15))dir=bt(14)-bt(15);window.gpAc=bt(7)-bt(6);
  ac=Math.max(-1,Math.min(1,ac));
  // volante progressivo: gira aos poucos e volta sozinho
- const meta=Math.max(-1,Math.min(1,dir))*.55,passo=(dir?1.6:3.5)*S.vol*dt;estercar+=Math.max(-passo,Math.min(passo,meta-estercar));
+ const meta=Math.max(-1,Math.min(1,dir))*.55,passo=(dir&&dir*estercar>=0?2.4:4.5)*S.vol*dt;estercar+=Math.max(-passo,Math.min(passo,meta-estercar));
  trafego(dt);const ovx=vx,ovz=vz,oang=ang;let fx=Math.cos(ang),fz=-Math.sin(ang),lx=fz,lz=-fx,u=vx*fx+vz*fz,lat=vx*lx+vz*lz;
  const zona=Math.abs(u)<20?1:Math.abs(u)<40?2:3,bonus=!S.foco?1:S.foco===zona?1.25:.92,pega=Math.pow(1450/dados().kg,.35),[forca,vmax]=motor(),agr=S.agr;
  const mapaDrift=atual===3,aderP=mapaDrift?0:S.pneu,facil=!mapaDrift&&S.facil,firme=!mapaDrift&&S.sem,G=.32*(14+46*aderP)*bonus*pega*(facil?1.2:1)*(atual<2?.35+.65*pneu/100:1)*CURVA()*RESP(),solto=freio||(!firme&&Math.abs(lat)>1.2+2.5*aderP);
@@ -740,7 +740,7 @@ function dirigir(t){const dt=Math.min(.05,(t-antes)/1000||.016);
  vx=fx*u+lx*lat;vz=fz*u+lz*lat;
  const excesso=firme&&!freio?.85:.85+(1-aderP)*(1+2.5*agr),teto=Math.min(2.8,(freio?50:G*excesso)/Math.max(1,Math.abs(u)));
  const alvoGiro=Math.max(-teto,Math.min(teto,u*Math.tan(estercar)/2.8));
- gir+=(alvoGiro-gir)*Math.min(1,(solto?2.2:7)*S.vol*RESP()*dt);
+ gir+=(alvoGiro-gir)*Math.min(1,(solto?7-2.5*Math.min(1,Math.abs(lat)/4):7)*S.vol*RESP()*dt);
  if(solto){gir+=estercar*Math.max(0,ac)*6*agr*dt;if(u>0)gir+=Math.atan2(lat,u)*(3.4-2.4*agr)*dt}
  gir=ar?0:Math.max(-3.8,Math.min(3.8,gir));ang+=gir*CURVA()*dt;
  if(ar){vx=ovx;vz=ovz}
@@ -1561,7 +1561,6 @@ R.render=(cen,c)=>{if(cen!==sc||c!==cam)return render3(cen,c);
  if(pista?.P!==lampP)acende();lamp.visible=dirigindo&&!real;contra.visible=!real;
  farois.forEach((m,i)=>{m.visible=dirigindo&&!!carro&&modoCam<3;if(m.visible)m.position.copy(carro.localToWorld(V(2.4,.65,i?.65:-.65)))});
  if(dirigindo&&tarde){sol.color.set(0xffb46a);hemi.color.set(0x9fb8e8);hemi.groundColor.set(0x5a4638);sol.intensity=si*1.15}
- const f=real?'':'saturate(1.3) contrast(1.06) brightness(1.04)';if(!real&&$('v').style.filter!==f)$('v').style.filter=f;
  render3(cen,c);sol.color.setHex(cor);hemi.color.setHex(ch);hemi.groundColor.setHex(gh_);sol.intensity=si};
 })();
 </script>
@@ -1650,8 +1649,8 @@ function fatia(m){const g=m.geometry;if(!m.isInstancedMesh||m.count<150)return;
   setMatrixAt(i,x){const[n,j]=mapa[i];n.setMatrixAt(j,x);n.instanceMatrix.needsUpdate=true},instanceMatrix:{set needsUpdate(v){}}}}
 const inst3=instancia;instancia=function(){inst3();for(const m of cena.children.slice()){if(!m.isInstancedMesh)continue;const k=Object.keys(instancias).find(k=>instancias[k]===m),f=fatia(m);if(k&&f)instancias[k]=f}};
 let q=0;const render5=R.render.bind(R);
-R.render=(cen,c)=>{if(cen===sc&&c===cam&&q++%20===0)for(const m of cena.children){const s=m.isInstancedMesh&&m.frustumCulled&&m.geometry.boundingSphere;if(!s)continue;
- m.layers.set(dirigindo&&s.center.distanceTo(cam.position)-s.radius>(LEVE?230:430)?1:0)}render5(cen,c)};
+R.render=(cen,c)=>{if(cen===sc&&c===cam&&(q++%20===0||window.assando||q<0))for(const m of cena.children){const s=m.isInstancedMesh&&m.frustumCulled&&m.geometry.boundingSphere;if(!s)continue;
+ m.layers.set(!window.assando&&dirigindo&&s.center.distanceTo(cam.position)-s.radius>(LEVE?230:430)?1:0)}if(window.assando)q=-1;render5(cen,c)};
 montado='';
 })();
 </script>
@@ -1770,23 +1769,99 @@ $('m').style.overflowY='auto';$('m').style.maxHeight='100%';
 const ALC=75,s=sol.shadow,k=s.camera;s.mapSize.setScalar(window.LEVE?1024:2048);s.bias=-.001;
 k.left=k.bottom=-ALC;k.right=k.top=ALC;k.near=1;k.far=400;k.updateProjectionMatrix();
 R.shadowMap.type=T.BasicShadowMap;R.shadowMap.autoUpdate=false;sc.add(sol.target);
-const mat=new T.MeshBasicMaterial({color:0,transparent:true,opacity:.38,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4});
-const geo=new T.CircleGeometry(1,24).rotateX(-Math.PI/2).scale(2.7,1,1.4),manchas=[],p=new T.Vector3(),f=new T.Vector3(),centro=new T.Vector3(1e9,0,0);let chave='',n=0;
+const suave=document.createElement('canvas');suave.width=suave.height=64;{const g=suave.getContext('2d'),d=g.createRadialGradient(32,32,20,32,32,32);d.addColorStop(0,'#000');d.addColorStop(1,'#0000');g.fillStyle=d;g.fillRect(0,0,64,64)}
+const mat=new T.MeshBasicMaterial({map:new T.CanvasTexture(suave),color:0,transparent:true,opacity:.65,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4});
+const geo=new T.CircleGeometry(1,24).rotateX(-Math.PI/2).scale(2.7,1,1.4),manchas=[],p=new T.Vector3(),f=new T.Vector3(),centro=new T.Vector3(1e9,0,0);let chave='',n=0,era=false;
+function ajusta(r,lado){const longe=r>ALC?2*r+400:400;k.left=k.bottom=-r;k.right=k.top=r;k.far=longe;k.updateProjectionMatrix();
+ s.bias=r>ALC?-.8/longe:-.001;s.normalBias=r>ALC?.25:0;
+ if(s.mapSize.x!==lado){s.mapSize.setScalar(lado);if(s.map){s.map.dispose();s.map=null}}}
 function prepara(){sc.traverse(m=>{if(!m.isMesh)return;const a=m.material;if(!a||a.isMeshBasicMaterial||a.isShaderMaterial)return;
  if(!m.receiveShadow){m.receiveShadow=true;a.needsUpdate=true}});
  cena.traverse(m=>{if(m.isMesh)m.castShadow=!m.material.transparent&&!m.userData.semSombra&&!/Plane/.test(m.geometry.type)&&m.userData.k!=='rua'&&m.userData.k!=='faixa'})}
 const antes=R.render.bind(R);
 R.render=(cen,c)=>{if(cen!==sc||c!==cam)return antes(cen,c);
  const guia=dirigindo&&!!carro,dir=sol.position.clone().normalize();dir.y=Math.max(dir.y,.45);dir.normalize();
- [carro,...transito.map(q=>q.g)].forEach((g,i)=>{const m=manchas[i]||(manchas[i]=sc.add(new T.Mesh(geo,mat))&&sc.children[sc.children.length-1]);
+ transito.map(q=>q.g).forEach((g,i)=>{const m=manchas[i]||(manchas[i]=sc.add(new T.Mesh(geo,mat))&&sc.children[sc.children.length-1]);
   m.visible=guia&&!!g&&g.visible;if(!m.visible)return;g.getWorldPosition(p);if(Math.abs(p.x)>9e3){m.visible=false;return}
   f.set(1,0,0).applyQuaternion(g.quaternion);m.rotation.y=Math.atan2(-f.z,f.x);m.position.set(p.x-dir.x*.9,p.y+.09,p.z-dir.z*.9)});
- R.shadowMap.enabled=true;sol.castShadow=true;
+ // cenário: sombra calculada 1 vez por pista e guardada na memória da placa
+ const real=!!window.realista;R.shadowMap.enabled=true;sol.castShadow=true;
+ if(real!==era){era=real;chave='';R.shadowMap.type=real?T.PCFSoftShadowMap:T.BasicShadowMap;sc.traverse(m=>{if(m.material)m.material.needsUpdate=true})}
  if(!guia)return antes(cen,c);
  const agora=montado+'|'+S.noite,pos=sol.position.clone();
- if(agora!==chave||Math.hypot(carro.position.x-centro.x,carro.position.z-centro.z)>35||n++%600===0){chave=agora;centro.copy(carro.position);prepara();R.shadowMap.needsUpdate=true}
- sol.target.position.copy(centro);sol.target.updateMatrixWorld();sol.position.copy(dir).multiplyScalar(180).add(centro);
- antes(cen,c);sol.position.copy(pos)};
+ if(agora!==chave){chave=agora;
+  let x0=carro.position.x,x1=x0,z0=carro.position.z,z1=z0;const junta=(x,z)=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)};
+  if(atual!==4)for(const q of pista.P)junta(q.x,q.z);if(atual===4){junta(-120,-120);junta(120,120)}if(atual===5){junta(-260,-260);junta(260,260)}
+  centro.set((x0+x1)/2,0,(z0+z1)/2);ajusta(Math.hypot(x1-x0,z1-z0)/2+50,Math.min(4096,R.capabilities.maxTextureSize));
+  prepara();for(const q of transito)q.g.traverse(m=>m.castShadow=false);R.shadowMap.needsUpdate=true;window.assando=true}
+ sol.target.position.copy(centro);sol.target.updateMatrixWorld();sol.position.copy(dir).multiplyScalar(k.far-220).add(centro);
+ antes(cen,c);window.assando=false;sol.position.copy(pos)};
+})();
+</script>
+<script>
+// Visual San Andreas (tarde) e GTA 6 (noite); sombra e reflexo em tempo real só do MEU carro
+(()=>{
+const tela=$('v'),capa=document.createElement('div');
+capa.style.cssText='position:fixed;inset:0;pointer-events:none;display:none';tela.after(capa);
+const VIS={
+ tarde:{filtro:'sepia(.35) saturate(1.55) hue-rotate(-12deg) contrast(1.05) brightness(1.03)',
+  capa:'radial-gradient(ellipse at 50% 50%,#0000 50%,rgba(70,20,0,.45) 100%),linear-gradient(rgba(255,120,20,.22),rgba(255,170,50,.14) 50%,rgba(255,110,20,.08))',
+  ceu:'linear-gradient(#c2561c,#f08a28 30%,#ffc45a 50%,#d97a2c 62%)',nevoa:0xd9822f,perto:40,longe:420,
+  hemi:0xffc27a,chao:0x6a3a1c,hi:.75,sol:0xff8a2a,si:.95},
+ noite:{filtro:'saturate(1.4) contrast(1.12) brightness(1.08)',
+  capa:'radial-gradient(ellipse at 50% 45%,#0000 45%,rgba(8,0,30,.6) 100%),linear-gradient(rgba(60,30,200,.16),rgba(255,40,160,.12) 52%,rgba(0,200,220,.08))',
+  ceu:'linear-gradient(#07051a,#241050 30%,#7a1f72 46%,#ff5a8a 53%,#24123c 62%)',nevoa:0x351650,perto:60,longe:430,
+  hemi:0x8a72ff,chao:0x451c48,hi:.72,sol:0x8fa4ff,si:.5}};
+let atualVis='';
+function visual(){
+ if(!dirigindo){if(atualVis){atualVis='';capa.style.display='none';tela.style.filter=''}return}
+ const nome=S.noite||atual===5?'noite':'tarde',v=VIS[nome];
+ sc.fog.color.setHex(v.nevoa);sc.fog.near=v.perto;sc.fog.far=v.longe;
+ hemi.color.setHex(v.hemi);hemi.groundColor.setHex(v.chao);hemi.intensity=v.hi;sol.color.setHex(v.sol);sol.intensity=v.si;
+ if(atualVis!==nome){atualVis=nome;tela.style.filter=v.filtro;tela.style.background=v.ceu;capa.style.background=v.capa;capa.style.display=''}}
+
+// sombra do meu carro: fotografa só o carro visto do sol e projeta no chão
+const lado=window.LEVE?256:512,alvo=new T.WebGLRenderTarget(lado,lado),olho=new T.OrthographicCamera(-3.6,3.6,3.6,-3.6,1,60),so=new T.Scene();
+so.autoUpdate=false;so.overrideMaterial=new T.MeshBasicMaterial({color:0,side:T.DoubleSide});
+const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6,
+ uniforms:{t:{value:alvo.texture},cor:{value:new T.Color()},op:{value:.6},r:{value:0}},
+ vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`uniform sampler2D t;uniform vec3 cor;uniform float op,r;varying vec2 u;
+ void main(){if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)discard;float a=0.;
+  for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)a+=texture2D(t,u+vec2(float(i),float(j))*r).a;
+  a/=9.;if(a<.02)discard;gl_FragColor=vec4(cor,a*op);}`});
+const chaoS=new T.Mesh(new T.PlaneGeometry(11,11,20,20).rotateX(-Math.PI/2),mat);chaoS.frustumCulled=false;chaoS.renderOrder=1;chaoS.visible=false;sc.add(chaoS);
+const centro=new T.Vector3(),dir=new T.Vector3(),p=new T.Vector3(),limpa=new T.Color();
+function sombraMinha(render){
+ chaoS.visible=dirigindo&&!!carro&&carro.visible;if(!chaoS.visible)return;
+ carro.updateMatrixWorld(true);carro.getWorldPosition(centro);centro.y+=.7;
+ dir.copy(sol.position).normalize();dir.y=Math.max(dir.y,.55);dir.normalize();
+ olho.position.copy(centro).addScaledVector(dir,25);olho.lookAt(centro);olho.updateMatrixWorld();
+ const fora=[];carro.traverse(m=>{if(m.visible&&(m.isSprite||m.isMesh&&m.material.transparent&&m.userData.k!=='vidro')){fora.push(m);m.visible=false}});
+ R.getClearColor(limpa);const a=R.getClearAlpha();
+ so.children.length=0;so.children.push(carro);R.setClearColor(0,0);R.setRenderTarget(alvo);R.clear();render(so,olho);R.setRenderTarget(null);so.children.length=0;
+ R.setClearColor(limpa,a);fora.forEach(m=>m.visible=true);
+ const pos=chaoS.geometry.attributes.position,uv=chaoS.geometry.attributes.uv,cx=centro.x-dir.x*1.2,cz=centro.z-dir.z*1.2,passo=11/20;
+ for(let i=0;i<pos.count;i++){const x=cx-5.5+(i%21)*passo,z=cz-5.5+(i/21|0)*passo,y=chao(x,z)+.08;
+  pos.setXYZ(i,x,y,z);p.set(x,y,z).project(olho);uv.setXY(i,p.x*.5+.5,p.y*.5+.5)}
+ pos.needsUpdate=uv.needsUpdate=true;
+ // realista: borda macia; cartoon: borda dura e roxa
+ const real=!!window.realista;mat.uniforms.r.value=real?2.2/lado:0;mat.uniforms.op.value=real?.55:.72;mat.uniforms.cor.value.setHex(real?0x050308:0x1c0a3a)}
+
+// reflexo do meu carro (só no realista): 1 lado do cubo por vez, pequeno e só do que está perto
+const cubo=new T.WebGLCubeRenderTarget(window.LEVE?64:128),camC=new T.CubeCamera(1.5,140,cubo);let face=0,q=0,cheio=false;
+function reflexoMeu(render){
+ if(!window.realista||!dirigindo||!carro){window.envCarro=null;cheio=false;return}
+ if(cheio&&q++%(window.LEVE?3:1))return;
+ carro.getWorldPosition(camC.position);camC.position.y+=1.2;camC.updateMatrixWorld(true);
+ R.getClearColor(limpa);const a=R.getClearAlpha(),vis=carro.visible,sv=chaoS.visible;
+ carro.visible=chaoS.visible=false;R.setClearColor(S.noite||atual===5?0x4a1c5c:0xf0983c,1);
+ for(let i=0;i<(cheio?1:6);i++){R.setRenderTarget(cubo,face);R.clear();render(sc,camC.children[face]);face=(face+1)%6}
+ R.setRenderTarget(null);R.setClearColor(limpa,a);carro.visible=vis;chaoS.visible=sv;cheio=true;window.envCarro=cubo.texture}
+
+const antes=R.render.bind(R);
+R.render=(cen,c)=>{if(cen!==sc||c!==cam)return antes(cen,c);
+ visual();sombraMinha(antes);reflexoMeu(antes);antes(cen,c)};
 })();
 </script>
 </body></html>
