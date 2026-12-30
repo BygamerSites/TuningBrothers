@@ -49,7 +49,7 @@ R.render=(cen,c)=>{if(!on||cen!==sc||c!==cam)return render0(cen,c);
  // sombra atualiza quadro sim, quadro não
  R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=n%2===0;
  // reflexo: só uma das 6 faces por vez
- if(dirigindo&&n%12===1){const v=carro.visible,fundo=sc.background,sombras=R.shadowMap.needsUpdate,antes_=R.getRenderTarget();carro.visible=false;sc.background=sc.fog?sc.fog.color:null;
+ if(!window.LEVE&&dirigindo&&n%12===1){const v=carro.visible,fundo=sc.background,sombras=R.shadowMap.needsUpdate,antes_=R.getRenderTarget();carro.visible=false;sc.background=sc.fog?sc.fog.color:null;
   espelho.position.copy(carro.position);espelho.position.y+=1.2;espelho.updateMatrixWorld(true);R.shadowMap.needsUpdate=false;
   R.setRenderTarget(alvo_,face_);render0(sc,espelho.children[face_]);R.setRenderTarget(antes_);face_=(face_+1)%6;R.shadowMap.needsUpdate=sombras;carro.visible=v;sc.background=fundo}
  render0(cen,c);sol.position.copy(pos);sol.intensity=si;hemi.intensity=hi};
