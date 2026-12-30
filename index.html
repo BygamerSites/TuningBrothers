@@ -513,7 +513,7 @@ const tri=(a,b,c)=>{for(const q of[a,b,c]){const n=new T.Vector3(q.x,.25,q.z).no
 const NI=LEVE?3:5,NK=LEVE?7:11;for(let i=0;i<NI;i++){const y=-.42+i*.96/NI,r=1-i*.92/NI;for(let k=0;k<NK;k++){const a=k*6.283/NK+v()*.3,d=r*(.6+Math.random()*.45),w=(.17*r+.04)*(LEVE?2.8:1.7),u=new T.Vector3(Math.cos(a),0,Math.sin(a)),l=new T.Vector3(-u.z,0,u.x).multiplyScalar(w),base=new T.Vector3(0,y+.12,0),m=u.clone().multiplyScalar(d*.55).setY(y+.03),ponta=u.clone().multiplyScalar(d).setY(y-.04+v()*.04);tri(base,m.clone().add(l),ponta);tri(base,ponta,m.clone().sub(l))}}
 const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));return g};
 window.PINOS={dia:pino(.55),tarde:pino(.04)};formas.pinheiro=PINOS.tarde;lotes.pinheiro=[];
-formas.pneu=j([-.33,0,.33].map(y=>new T.TorusGeometry(.34,.16,8,18).rotateX(Math.PI/2).translate(0,y,0)));formas.guarda=j([new T.ConeGeometry(1,1,16),new T.CylinderGeometry(1.25,1.25,.08,4).translate(0,-.48,0)]);}
+/* pneus e cones usam as formas leves originais */}
 function instancia(){
 for(const k in lotes){const l=lotes[k],m=new T.InstancedMesh(formas[k],lam(0xffffff,k==='pinheiro'?{vertexColors:true,side:T.DoubleSide}:k==='predio'?{map:janelas,emissiveMap:luzes}:{}),l.length),c=new T.Color();
  l.forEach(([x,y,z,a,b,d,cor,r],i)=>{dum.position.set(x,y,z);dum.scale.set(a,b,d);dum.rotation.set(0,r||0,0);if(k==='faixa'&&!r)dum.rotation.set(-Math.atan(chao(x,z+1)/2-chao(x,z-1)/2),0,Math.atan(chao(x+1,z)/2-chao(x-1,z)/2));dum.updateMatrix();m.setMatrixAt(i,dum.matrix);m.setColorAt(i,c.set(cor))});m.frustumCulled=false;cena.add(m);instancias[k]=m;dum.rotation.set(0,0,0)}
@@ -723,10 +723,10 @@ function dirigir(t){const dt=Math.min(.05,(t-antes)/1000||.016);
  if(gp&&Math.abs(gp.axes[0])>.15)dir=-gp.axes[0];const freio=tecla[' ']||bt(0);if(bt(14)||bt(15))dir=bt(14)-bt(15);window.gpAc=bt(7)-bt(6);
  ac=Math.max(-1,Math.min(1,ac));
  // volante progressivo: gira aos poucos e volta sozinho
- const meta=Math.max(-1,Math.min(1,dir))*.58,passo=(dir&&dir*estercar>=0?3.3:5.8)*S.vol*dt;estercar+=Math.max(-passo,Math.min(passo,meta-estercar));
+ const meta=Math.max(-1,Math.min(1,dir))*.55,passo=(dir?1.6:3.5)*S.vol*dt;estercar+=Math.max(-passo,Math.min(passo,meta-estercar));
  trafego(dt);const ovx=vx,ovz=vz,oang=ang;let fx=Math.cos(ang),fz=-Math.sin(ang),lx=fz,lz=-fx,u=vx*fx+vz*fz,lat=vx*lx+vz*lz;
  const zona=Math.abs(u)<20?1:Math.abs(u)<40?2:3,bonus=!S.foco?1:S.foco===zona?1.25:.92,pega=Math.pow(1450/dados().kg,.35),[forca,vmax]=motor(),agr=S.agr;
- const mapaDrift=atual===3,aderP=mapaDrift?0:S.pneu,facil=!mapaDrift&&S.facil,firme=!mapaDrift&&S.sem,G=.32*(14+46*aderP)*bonus*pega*(facil?1.2:1)*(atual<2?.35+.65*pneu/100:1)*CURVA()*RESP(),solto=freio||(!firme&&Math.abs(lat)>1.2+2.5*aderP);
+ const mapaDrift=atual===3,aderP=mapaDrift?0:S.pneu,gelo=!mapaDrift&&S.pneu<=.02,facil=!mapaDrift&&!gelo&&S.facil,firme=!mapaDrift&&!gelo&&(S.sem||S.facil),G=(14+46*aderP)*bonus*pega*(facil?1.7:1)*(atual<2?.35+.65*pneu/100:1)*CURVA()*RESP(),solto=freio||gelo||(!firme&&Math.abs(lat)>3+6*aderP);
  if(firme&&!freio)lat*=Math.exp(-14*dt);
  if(ac>0)u+=(u<0?45:forca*(atual<2?.7+.3*pneu/100:1)*bonus*Math.max(0,1-u/vmax))*ac*dt;else if(ac<0)u+=(u>0?45:22*Math.max(0,1+u/24))*ac*dt;
  const temN=window.ON?ON.nitro():atual>=3;gN.hidden=!temN;const usaN=temN&&tecla.shift||temN&&(bt(1)||bt(2));bN.hidden=!temN;
@@ -736,11 +736,13 @@ function dirigir(t){const dt=Math.min(.05,(t-antes)/1000||.016);
  // ladeira: perde força subindo e ganha descendo
  if(!ar&&!freio&&(ac||Math.abs(u)>1))u-=7*(chao(px+fx*1.8,pz+fz*1.8)-chao(px-fx*1.8,pz-fz*1.8))/3.6*dt;
  // pneu tem limite de aderência: passou dele, o carro escorrega
- const ader=(freio?8:solto?G*(1-.5*agr*(1-aderP)):G)*dt;lat-=Math.max(-ader,Math.min(ader,lat*30*dt));
+ const ader=(freio?8:solto?G*(1-.5*agr*(1-aderP))*(gelo?.4:1):G)*dt;lat-=Math.max(-ader,Math.min(ader,lat*30*dt));
  vx=fx*u+lx*lat;vz=fz*u+lz*lat;
- const excesso=firme&&!freio?.85:.85+(1-aderP)*(1+2.5*agr),teto=Math.min(3,(freio?50:G*excesso*1.15)/Math.max(1,Math.abs(u)));
- const alvoGiro=Math.max(-teto,Math.min(teto,u*Math.tan(estercar)/2.8));
- gir+=(alvoGiro-gir)*Math.min(1,(solto?8.5-2.8*Math.min(1,Math.abs(lat)/4):9)*S.vol*RESP()*dt);
+ const excesso=firme&&!freio?.85:.85+(1-aderP)*(1+2.5*agr),teto=Math.min(2.8,(freio?50:G*excesso)/Math.max(1,Math.abs(u)));
+ // acima de 250 km/h a direção vai ficando pesada (máximo a partir de 350)
+ const melhoria=S.f1?1:(.55*(S.up?.pneu||0)+.45*(S.up?.susp||0))/3,peso=1-(.5-.4*melhoria)*Math.max(0,Math.min(1,(Math.abs(u)*3.6-250)/100));
+ const alvoGiro=Math.max(-teto,Math.min(teto,u*Math.tan(estercar)/2.8))*peso;
+ gir+=(alvoGiro-gir)*Math.min(1,(solto?2.2:7)*S.vol*RESP()*peso*dt);
  if(solto){gir+=estercar*Math.max(0,ac)*6*agr*dt;if(u>0)gir+=Math.atan2(lat,u)*(3.4-2.4*agr)*dt}
  gir=ar?0:Math.max(-3.8,Math.min(3.8,gir));ang+=gir*CURVA()*dt;
  if(ar){vx=ovx;vz=ovz}
