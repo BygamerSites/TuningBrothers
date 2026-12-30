@@ -16,15 +16,26 @@ function reflexos(){sc.traverse(m=>{const a=m.material,k=m.userData.k;if(!m.isMe
 const filtro=document.createElement('div');
 filtro.style.cssText='position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(255,170,90,.05) 40%,rgba(10,8,20,.5) 100%)';
 $('v').after(filtro);
+// ofuscamento: um clarão que segue o sol na tela
+const brilho=document.createElement('div');
+brilho.style.cssText='position:fixed;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:0';$('v').after(brilho);
+const sp=new T.Vector3(),frente=new T.Vector3();let clima='';
+function ambiente(){const noite=!!S.noite||atual===5,tom=noite?'rgba(60,90,200,.14)':atual<3?'rgba(255,235,190,.08)':'rgba(255,135,55,.14)';
+ if(clima!==tom){clima=tom;filtro.style.background=`radial-gradient(ellipse at 50% 45%,${tom} 35%,rgba(10,8,20,${noite?.65:.45}) 100%)`}
+ let f=0;if(!noite&&dirigindo){astro.getWorldPosition(sp);cam.getWorldDirection(frente);
+  const a=frente.dot(sp.clone().sub(cam.position).normalize());
+  if(a>.5){f=Math.min(1,(a-.5)*2.2);sp.project(cam);const x=(sp.x+1)*50,y=(1-sp.y)*50;
+   brilho.style.background=`radial-gradient(circle at ${x.toFixed(0)}% ${y.toFixed(0)}%,#fffbe8 0,rgba(255,215,140,.6) 7%,rgba(255,160,70,.18) 24%,rgba(255,150,60,0) 60%)`}}
+ brilho.style.opacity=f.toFixed(2)}
 const render0=R.render.bind(R),quente=new T.Color(0xffd9ad),antes=new T.Color();
 R.render=(cen,c)=>{if(!on||cen!==sc||c!==cam)return render0(cen,c);
  if(n++%60===0)reflexos();
  const si=sol.intensity,hi=hemi.intensity;antes.copy(sol.color);
- sol.color.multiply(quente);sol.intensity=si*1.9;hemi.intensity=hi*.55;
- render0(cen,c);sol.color.copy(antes);sol.intensity=si;hemi.intensity=hi};
+ sol.color.multiply(quente);sol.intensity=si*1.6;hemi.intensity=hi*.55;
+ ambiente();render0(cen,c);sol.color.copy(antes);sol.intensity=si;hemi.intensity=hi};
 const botoes=[];
-function liga(v){on=window.realista=v;localStorage.setItem('realista',v?'1':'0');R.shadowMap.enabled=false;
- R.toneMapping=v?T.ACESFilmicToneMapping:T.NoToneMapping;R.toneMappingExposure=v?1.2:1;$('v').style.filter='';filtro.style.display=v?'':'none';
+function liga(v){on=window.realista=v;localStorage.setItem('realista',v?'1':'0');
+ R.toneMapping=v?T.ACESFilmicToneMapping:T.NoToneMapping;R.toneMappingExposure=v?1:1;$('v').style.filter='';filtro.style.display=brilho.style.display=v?'':'none';
  reflexos();sc.traverse(m=>{if(m.material)m.material.needsUpdate=true});
  botoes.forEach(b=>b.textContent='Modo Realista: '+(v?'ligado':'desligado'))}
 for(const pai of[$('m1'),menuP]){const b=document.createElement('button');b.onclick=()=>{liga(!on);b.blur()};pai.appendChild(b);botoes.push(b)}
