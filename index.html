@@ -476,7 +476,7 @@ const formas={pneu:new T.CylinderGeometry(.5,.5,1,10),porta:caixa,vidro:caixa,gu
 /* pinheiro em andares de galhos; luz do sol pintada nos vértices */
 const pino=sombra=>{const P=[],N=[],C=[],sol=new T.Vector3(.8,.45,-.4).normalize(),v=()=>Math.random()-.5;
 const tri=(a,b,c)=>{for(const q of[a,b,c]){const n=new T.Vector3(q.x,.25,q.z).normalize(),l=Math.max(0,Math.min(1,n.dot(sol)*.8+.45+q.y*.25)),s=sombra+(1.25-sombra)*l;P.push(q.x,q.y,q.z);N.push(0,1,0);C.push(s,s,s*.92)}};
-const NI=LEVE?5:8,NK=LEVE?9:18;for(let i=0;i<NI;i++){const y=-.42+i*.96/NI,r=1-i*.92/NI;for(let k=0;k<NK;k++){const a=k*6.283/NK+v()*.3,d=r*(.6+Math.random()*.45),w=(.17*r+.04)*(LEVE?2.2:1),u=new T.Vector3(Math.cos(a),0,Math.sin(a)),l=new T.Vector3(-u.z,0,u.x).multiplyScalar(w),base=new T.Vector3(0,y+.12,0),m=u.clone().multiplyScalar(d*.55).setY(y+.03),ponta=u.clone().multiplyScalar(d).setY(y-.04+v()*.04);tri(base,m.clone().add(l),ponta);tri(base,ponta,m.clone().sub(l))}}
+const NI=LEVE?3:8,NK=LEVE?7:18;for(let i=0;i<NI;i++){const y=-.42+i*.96/NI,r=1-i*.92/NI;for(let k=0;k<NK;k++){const a=k*6.283/NK+v()*.3,d=r*(.6+Math.random()*.45),w=(.17*r+.04)*(LEVE?2.8:1),u=new T.Vector3(Math.cos(a),0,Math.sin(a)),l=new T.Vector3(-u.z,0,u.x).multiplyScalar(w),base=new T.Vector3(0,y+.12,0),m=u.clone().multiplyScalar(d*.55).setY(y+.03),ponta=u.clone().multiplyScalar(d).setY(y-.04+v()*.04);tri(base,m.clone().add(l),ponta);tri(base,ponta,m.clone().sub(l))}}
 const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));return g};
 window.PINOS={dia:pino(.55),tarde:pino(.04)};formas.pinheiro=PINOS.tarde;lotes.pinheiro=[];
 formas.pneu=j([-.33,0,.33].map(y=>new T.TorusGeometry(.34,.16,8,18).rotateX(Math.PI/2).translate(0,y,0)));formas.guarda=j([new T.ConeGeometry(1,1,16),new T.CylinderGeometry(1.25,1.25,.08,4).translate(0,-.48,0)]);}
@@ -1485,7 +1485,7 @@ const render2=R.render.bind(R);let ant2=0;
 R.render=(cen,c)=>{if(cen===sc&&c===cam){const a=performance.now();pistaFx(Math.min(.05,(a-ant2)/1000),a/1000);ant2=a}render2(cen,c)};
 
 // luz quente do sol, contraluz azul e lâmpadas brilhando (modo cartoon)
-const contra=new T.DirectionalLight(0x6fa8ff,.35);contra.position.set(-.8,.5,.6);sc.add(contra);
+const contra=new T.DirectionalLight(0x6fa8ff,.35);contra.position.set(-.8,.5,.6);if(!window.LEVE)sc.add(contra);
 const brilho=new T.CanvasTexture((()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),d=g.createRadialGradient(32,32,0,32,32,32);d.addColorStop(0,'#fff');d.addColorStop(.25,'#fffc');d.addColorStop(1,'#fff0');g.fillStyle=d;g.fillRect(0,0,64,64);return c})());
 const lamp=new T.Group();sc.add(lamp);let lampP;
 function acende(){lampP=pista?.P;lamp.clear();if(!lampP)return;const cores=[[],[],[]];for(let i=0;i<lampP.length-1;i+=7){const p=lampP[i],q=lampP[i+1],n=p.distanceTo(q)||1;for(const s of[-1,1]){const o=(pista.hw+2.6)*s,x=p.x-(q.z-p.z)/n*o,z=p.z+(q.x-p.x)/n*o;cores[(i/7|0)%3].push(x,chao(x,z)+(s>0?6.4:.7),z)}}
@@ -1508,6 +1508,7 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const U={uFp:{value:V()},uFd:{value:V(1,0,0)},uFi:{value:0},uToon:{value:1}};
 window.LUZ=s=>{const fim='gl_FragColor = vec4( outgoingLight, diffuseColor.a );';
  if(!s.fragmentShader.includes(fim)||!s.vertexShader.includes('#include <project_vertex>'))return;
+ if(window.LEVE){s.uniforms.uToon=U.uToon;s.fragmentShader='uniform float uToon;\n'+s.fragmentShader.replace(fim,'if(uToon>.5)outgoingLight=floor(outgoingLight*4.+.5)/4.;\n'+fim);return}
  Object.assign(s.uniforms,U);
  s.vertexShader='varying vec3 vWp;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 wp_=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwp_=instanceMatrix*wp_;\n#endif\nvWp=(modelMatrix*wp_).xyz;');
  s.fragmentShader='varying vec3 vWp;uniform vec3 uFp,uFd;uniform float uFi,uToon;\n'+s.fragmentShader.replace(fim,`vec3 df=vWp-uFp;float dl=length(df);
@@ -1578,6 +1579,29 @@ R.render=(cen,c)=>{render4(cen,c);
  // no limite: tira o contorno do cartoon e as sombras do realista
  if(pesado>2){window.semTraco=true;if(R.shadowMap.enabled)sol.castShadow=false}
  const r=Math.min(devicePixelRatio,1)*q;if(r!==aplicado){aplicado=r;R.setPixelRatio(r);size()}};
+})();
+</script>
+<script>
+// Cenário em blocos: a placa só desenha o que a câmera enxerga
+(()=>{
+const LADO=LEVE?180:130;
+function fatia(m){const g=m.geometry;if(!m.isInstancedMesh||m.count<150)return;
+ if(!g.boundingSphere)g.computeBoundingSphere();
+ const raio=g.boundingSphere.radius+g.boundingSphere.center.length(),M=new T.Matrix4(),c=new T.Color(),p=new T.Vector3(),e=new T.Vector3(),blocos=new Map(),mapa=[];
+ for(let i=0;i<m.count;i++){m.getMatrixAt(i,M);p.setFromMatrixPosition(M);const k=Math.floor(p.x/LADO)+','+Math.floor(p.z/LADO);if(!blocos.has(k))blocos.set(k,[]);blocos.get(k).push(i)}
+ const partes=[...blocos.values()].map(ids=>{const gg=new T.BufferGeometry();gg.index=g.index;for(const n in g.attributes)gg.setAttribute(n,g.attributes[n]);
+  const n=new T.InstancedMesh(gg,m.material,ids.length),caixa=new T.Box3();let folga=0;
+  ids.forEach((id,j)=>{m.getMatrixAt(id,M);n.setMatrixAt(j,M);if(m.instanceColor){m.getColorAt(id,c);n.setColorAt(j,c)}caixa.expandByPoint(p.setFromMatrixPosition(M));folga=Math.max(folga,raio*M.getMaxScaleOnAxis());mapa[id]=[n,j]});
+  gg.boundingSphere=caixa.getBoundingSphere(new T.Sphere());gg.boundingSphere.radius+=folga;n.visible=m.visible;n.userData=m.userData;cena.add(n);return n});
+ cena.remove(m);
+ // mantém o mesmo jeito de quebrar e consertar peças
+ return{material:m.material,count:m.count,partes,get visible(){return partes.some(n=>n.visible)},set visible(v){partes.forEach(n=>n.visible=v)},
+  setMatrixAt(i,x){const[n,j]=mapa[i];n.setMatrixAt(j,x);n.instanceMatrix.needsUpdate=true},instanceMatrix:{set needsUpdate(v){}}}}
+const inst3=instancia;instancia=function(){inst3();for(const m of cena.children.slice()){if(!m.isInstancedMesh)continue;const k=Object.keys(instancias).find(k=>instancias[k]===m),f=fatia(m);if(k&&f)instancias[k]=f}};
+let q=0;const render5=R.render.bind(R);
+R.render=(cen,c)=>{if(LEVE&&cen===sc&&c===cam&&q++%20===0)for(const m of cena.children){const s=m.isInstancedMesh&&m.geometry.boundingSphere;if(!s)continue;
+ m.layers.set(dirigindo&&s.center.distanceTo(cam.position)-s.radius>230?1:0)}render5(cen,c)};
+montado='';
 })();
 </script>
 </body></html>
