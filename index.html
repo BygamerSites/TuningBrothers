@@ -30,7 +30,7 @@ h2{font:italic 800 clamp(44px,9vw,84px)/.95 'Barlow Condensed',sans-serif;margin
 #m button{font-size:26px;text-align:left;padding:10px 18px;border-left:5px solid #c9744e}#m button:disabled{opacity:.55;cursor:default;border-left-color:#666}
 #m small{display:block;font-size:16px}
 #nome{font:inherit;font-size:28px;padding:10px 18px;color:#eef;background:#24204a;border:2px solid #c9744e;border-radius:4px}#ola{font-size:22px}
-</style></head><body>
+</style></head><body><div id="carregando" style="position:fixed;inset:0;z-index:999;background:#0b0b14;color:#fff;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;font:22px sans-serif;text-align:center;padding:20px"><div style="font-size:34px">🏎️ Tuning Brothers</div><div>Carregando o jogo…</div><div style="width:min(320px,80vw);height:12px;background:#222;border-radius:8px;overflow:hidden"><div id="barraLoad" style="height:100%;width:8%;background:#ff2e88;transition:width .3s"></div></div><div id="textoLoad" style="font-size:15px;opacity:.8">Aquecendo os motores…</div></div><script>try{var _bl=document.getElementById('barraLoad'),_tl=document.getElementById('textoLoad');var _etapas=['Carregando as músicas…','Montando os carros…','Pintando as pistas…','Aquecendo os motores…'];var _ei=0;window.__loadTimer=setInterval(function(){_ei++;if(_ei>=_etapas.length){clearInterval(window.__loadTimer);return}if(_tl)_tl.textContent=_etapas[_ei];if(_bl)_bl.style.width=Math.min(88,8+_ei*26)+'%'},450)}catch(e){}</script>
 <canvas id="v"></canvas>
 <div id="d" hidden><button id="sair">Voltar à garagem</button><span id="vel"></span><button id="facil"></button><button id="modorua"></button><canvas id="mini" width="300" height="300" aria-label="Minimapa"></canvas><div class="pd e"><button data-k="a" aria-label="Esquerda">◀</button><button data-k="d" aria-label="Direita">▶</button></div><div class="pd f"><button data-k=" ">Drift</button><button data-k="s">Ré</button><button data-k="w">Acelerar</button></div></div>
 <div id="m">
@@ -1215,16 +1215,16 @@ const bt=document.createElement('button');bt.textContent='Som: ligado';bt.onclic
 <script>
 // ===== MÚSICAS: uma lista para menus/garagem e outra para corridas (menos drift) =====
 (()=>{const FAIXAS=window.FAIXAS||[''];
-const m=new Audio();m.volume=.45;let n=Math.random()*FAIXAS.length|0,hq=false,liberado=false,desligada=false;
-const carrega=()=>m.src='data:audio/mpeg;base64,'+FAIXAS[n];carrega();
+const m=new Audio();m.preload='none';m.volume=.45;let n=Math.random()*FAIXAS.length|0,hq=false,liberado=false,desligada=false;
+const carrega=()=>{if(navigator.onLine===false)return;m.preload='auto';m.src='data:audio/mpeg;base64,'+FAIXAS[n]};
 m.onended=()=>{n=(n+1)%FAIXAS.length;carrega();atualiza()};
-const CORRIDA=window.CORRIDA||[''],r=new Audio();r.volume=.35;let k=Math.random()*CORRIDA.length|0,correndo=false;
-const proxima=()=>{k=(k+1)%CORRIDA.length;r.src='data:audio/mpeg;base64,'+CORRIDA[k]};proxima();
+const CORRIDA=window.CORRIDA||[''],r=new Audio();r.preload='none';r.volume=.35;let k=Math.random()*CORRIDA.length|0,correndo=false;
+const proxima=()=>{if(navigator.onLine===false)return;k=(k+1)%CORRIDA.length;r.preload='auto';r.src='data:audio/mpeg;base64,'+CORRIDA[k]};
 r.onended=()=>{proxima();atualiza()};
-const DRIFT=window.DRIFT||[''],dr=new Audio();dr.volume=.35;let j=Math.random()*DRIFT.length|0,driftou=false;
-const proximaD=()=>{j=(j+1)%DRIFT.length;dr.src='data:audio/mpeg;base64,'+DRIFT[j]};proximaD();
+const DRIFT=window.DRIFT||[''],dr=new Audio();dr.preload='none';dr.volume=.35;let j=Math.random()*DRIFT.length|0,driftou=false;
+const proximaD=()=>{if(navigator.onLine===false)return;j=(j+1)%DRIFT.length;dr.preload='auto';dr.src='data:audio/mpeg;base64,'+DRIFT[j]};
 dr.onended=()=>{proximaD();atualiza()};
-const CUT=new Audio('musica-cutscene.mp3');CUT.preload='auto';CUT.volume=.35;CUT.loop=false;
+const CUT=new Audio('musica-cutscene.mp3');CUT.preload='metadata';CUT.volume=.35;CUT.loop=true;
 const b=document.createElement('button');b.textContent='♫ Música: ligada';const cfg=document.createElement('div'),abre=document.createElement('button'),caixa=document.createElement('div');
 cfg.style.cssText='position:fixed;right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;display:flex;flex-direction:column;align-items:flex-end;gap:6px';
 caixa.id='painelAudio';caixa.hidden=true;caixa.style.cssText='flex-direction:column;gap:10px;width:230px;max-height:calc(100vh - 80px);overflow:auto;background:#12102af5;border:2px solid #ff2e88;border-radius:8px;padding:12px;box-shadow:0 10px 30px #0008';
@@ -1239,7 +1239,7 @@ if(somP){const s=document.createElement('button');s.textContent=somP.textContent
 b.onclick=()=>{desligada=!desligada;b.textContent=desligada?'♫ Música: desligada':'♫ Música: ligada';b.blur();atualiza()};
 function atualiza(){m.volume=vol/100*(hq?.4:1);const vale=dirigindo&&!hq&&atual!==3,drift=dirigindo&&!hq&&atual===3;
  if(driftou&&!dirigindo)proximaD();if(drift)driftou=true;else if(!dirigindo)driftou=false;
- if(liberado&&drift&&!pausado&&!desligada){if(dr.paused)dr.play().catch(()=>{})}else if(!dr.paused)dr.pause();if(desligada&&!CUT.paused)CUT.pause();
+ if(liberado&&drift&&!pausado&&!desligada){if(dr.paused)dr.play().catch(()=>{})}else if(!dr.paused)dr.pause();if(desligada&&!CUT.paused)CUT.pause();if(window.musicaDelegacia){if(!CUT.paused&&!document.hidden){/* delegacia toca */}else if(!desligada&&liberado&&!document.hidden)CUT.play().catch(()=>{})}
  if(correndo&&!vale&&!dirigindo)proxima();if(vale)correndo=true;else if(!dirigindo)correndo=false;
  if(liberado&&vale&&!pausado&&!desligada){if(r.paused)r.play().catch(()=>{})}else if(!r.paused)r.pause();cfg.style.display=dirigindo||hq?'none':'flex';if(dirigindo||hq)abrir(false);if(liberado&&(!dirigindo||hq)&&!desligada){if(m.paused)m.play().catch(()=>{})}else if(!m.paused)m.pause()}
 for(const e of['pointerdown','keydown'])addEventListener(e,()=>{liberado=true;atualiza()},true);
@@ -1261,8 +1261,10 @@ let ac_;const reforco=()=>{}; /* musicas NAO passam pelo WebAudio: tocam direto,
 addEventListener('pointerdown',reforco,true);addEventListener('keydown',reforco,true);
 volume(vol);
 window.musicaMenu=m;window.musicaCorrida=r;window.musicaDrift=dr;window.musicaCutscene=CUT;
-window.tocaMusicaCutscene=()=>{if(desligada)return;const inicia=()=>{const d=CUT.duration||0,ini=d>60?2+Math.random()*(d*.75-2):0;try{CUT.currentTime=ini}catch(e){}CUT.volume=vol/100*.9;CUT.playbackRate=1;CUT.play().catch(()=>{})};if(CUT.readyState>=1&&CUT.duration>0)inicia();else{CUT.onloadedmetadata=inicia;CUT.load()}};
-window.paraMusicaCutscene=()=>{try{CUT.pause()}catch(e){}}})();
+window.musicaDelegacia=false;
+window.tocaMusicaCutscene=()=>{if(desligada)return;window.musicaDelegacia=false;CUT.loop=false;CUT.preload='auto';const inicia=()=>{const d=CUT.duration||0,ini=d>60?2+Math.random()*(d*.75-2):0;try{CUT.currentTime=ini}catch(e){}CUT.volume=vol/100*.9;CUT.playbackRate=1;CUT.play().catch(()=>{})};if(CUT.readyState>=1&&CUT.duration>0)inicia();else{CUT.onloadedmetadata=inicia;CUT.load()}};
+window.tocaMusicaDelegacia=()=>{window.musicaDelegacia=true;if(desligada)return;CUT.loop=true;CUT.preload='auto';CUT.volume=vol/100*.9;CUT.playbackRate=1;const p=CUT.play();if(p&&p.catch)p.catch(()=>{});atualiza()};
+window.paraMusicaCutscene=()=>{window.musicaDelegacia=false;try{CUT.pause()}catch(e){}}})();
 </script>
 <style>
 @media(pointer:coarse){
@@ -1276,6 +1278,7 @@ window.paraMusicaCutscene=()=>{try{CUT.pause()}catch(e){}}})();
 }
 #d,#d button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 </style>
+<script>try{clearInterval(window.__loadTimer);var _c=document.getElementById('carregando');if(_c){_c.style.transition='opacity .4s';_c.style.opacity='0';setTimeout(function(){_c.remove()},450)}}catch(e){}</script>
 <script>
 (()=>{
 const bs=[...document.querySelectorAll('.pd button')],esq=document.querySelector('.pd.e');

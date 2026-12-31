@@ -245,7 +245,7 @@ function roda(dur,quadro,fim,comMusicaCutscene){if(comMusicaCutscene){window.mus
  ui.style.cssText='position:fixed;inset:0;z-index:7;border-block:9vh solid #000;color:#fff;font:italic bold 24px sans-serif;display:flex;align-items:flex-end;justify-content:center;text-shadow:0 2px 4px #000';
  document.body.appendChild(ui);let t=0,ant=performance.now(),acabou=false;
  const preto=document.createElement('div'),txt=document.createElement('div'),som=ronco();preto.style.cssText='position:fixed;inset:0;background:#000;pointer-events:none';txt.style.position='relative';ui.append(preto,txt);
- const sai=()=>{if(acabou)return;acabou=true;window.somFim?.();window.lento=window.ritmo=1;if(window.musicaCorrida)window.musicaCorrida.playbackRate=1;if(comMusicaCutscene)window.paraMusicaCutscene?.();$('v').style.filter=filtroAntes;hud.forEach(([e,v])=>e.style.visibility=v);emprestado?.();trilha=null;S1=240;som.fim();ui.remove();preto.style.cssText+=';z-index:7;opacity:1;transition:opacity .7s';document.body.appendChild(preto);requestAnimationFrame(()=>requestAnimationFrame(()=>preto.style.opacity=0));setTimeout(()=>preto.remove(),900);removeEventListener('keydown',tec);ativo=false;fim()},tec=e=>e.key==='Enter'&&sai();
+ const sai=()=>{if(acabou)return;acabou=true;window.somFim?.();window.lento=window.ritmo=1;if(window.musicaCorrida)window.musicaCorrida.playbackRate=1;if(comMusicaCutscene)window.paraMusicaCutscene?.();$('v').style.filter=filtroAntes;hud.forEach(([e,v])=>e.style.visibility=v);emprestado?.();trilha=null;S1=240;som.fim();ui.remove();preto.style.cssText+=';z-index:7;opacity:1;transition:opacity .7s';document.body.appendChild(preto);requestAnimationFrame(()=>requestAnimationFrame(()=>preto.style.opacity=0));setTimeout(()=>preto.remove(),900);setTimeout(()=>{try{preto.remove()}catch(e){}},4500);setTimeout(()=>{try{preto.remove()}catch(e){}},12000);removeEventListener('keydown',tec);ativo=false;fim()},tec=e=>e.key==='Enter'&&sai();
  ui.onclick=()=>t>1&&sai();const pular=document.createElement('button');pular.id='pular';pular.textContent='Pular ⏭';pular.style.cssText='position:absolute;right:14px;top:calc(-9vh + 8px);z-index:2;font:bold 15px sans-serif;padding:8px 16px;border:2px solid #fff;border-radius:20px;background:#000a;color:#fff;cursor:pointer';pular.onclick=e=>{e.stopPropagation();sai()};ui.appendChild(pular);const hud=[...document.body.children].filter(e=>e!==ui&&e.tagName!=='SCRIPT'&&e.tagName!=='CANVAS'&&!e.contains($('v'))).map(e=>[e,e.style.visibility]);hud.forEach(([e])=>e.style.visibility='hidden');addEventListener('keydown',tec);
  const desf=window.criaDesfoque(ui);let pronto=false,luzes_=null,fov=60;
  // acabamento de cinema: bordas escuras e correção de cor por estilo
@@ -257,7 +257,7 @@ function roda(dur,quadro,fim,comMusicaCutscene){if(comMusicaCutscene){window.mus
   if(cam2.aspect!==innerWidth/innerHeight){cam2.aspect=innerWidth/innerHeight;cam2.updateProjectionMatrix()}
   const r=quadro(t,dt,cam2);txt.textContent=r.txt||'';const canta=fisica(r.w,dt);window.somCena?.(r.w,cam2,dt);som.set(r.rpm??.6,t,canta||r.canta,r.mudo);preto.style.opacity=Math.max(0,1-t/.5,1-(dur-t)/.45);if(!pronto){pronto=true;estilo(r.w);if(r.w.userData.real){mapaReal(r.w);const real=window.realista;if(atual===5||S.noite){
    r.w.traverse(o=>{if(o.parent===r.w&&o.isLight)o.intensity*=real?.35:.6});
-   for(const x of[-8,12,32,52]){const l=new T.PointLight(real?0xffa850:x%40?0x35d0ff:0xff4fa0,real?1.6:1.3,real?18:15,real?2:1);l.position.set(x,5,trilha?via(x,6).z:-1);r.w.add(l)}}}R.compile(r.w,cam2);ant=performance.now()}desf(0);// luz de contorno seguindo os carros, em todas as cenas
+   for(const x of[-8,12,32,52]){const l=new T.PointLight(real?0xffa850:x%40?0x35d0ff:0xff4fa0,real?1.6:1.3,real?18:15,real?2:1);l.position.set(x,5,trilha?via(x,6).z:-1);r.w.add(l)}}}try{R.compile(r.w,cam2)}catch(_e){}ant=performance.now();setTimeout(()=>{try{R.compile(r.w,cam2)}catch(_e){}},120)}desf(0);// luz de contorno seguindo os carros, em todas as cenas
   if(!luzes_){const real=window.realista;luzes_=[real?0xffb060:0xff4fa0,real?0x7fa8ff:0x35d0ff].map(k=>{const l=new T.PointLight(k,real?.45:1.1,14,real?2:1);r.w.add(l);return l})}
   const alvo=r.w.carros?.[0];if(alvo)luzes_.forEach((l,i)=>l.position.set(alvo.position.x+(i?3:-3),2.6,alvo.position.z+(i?2.5:-2.5)));
   // lente: aproximação lenta dentro de cada plano e leve câmera na mão
@@ -464,17 +464,17 @@ function delegacia(fim){const w=mundo(true);w.fog=new T.Fog(0x9aa3b5,55,160);w.u
  const pm=boneco(w,0x1d2a50,2.6,-3.4,'policia');pm.rotation.y=-PI/2;
  const escrivao=boneco(w,0x3a4a6a,4.6,-3.1,'policia');escrivao.rotation.y=-PI/2;escrivao.bracos[1].rotation.z=.9;
  const nos=boneco(w,0,1.4,-.7,'piloto');nos.rotation.y=PI/2+.15;nos.rosto('dor');
- roda(6,(t,dt,c)=>{const k=ss(Math.min(1,t/5));c.position.set(7.5-4*k+Math.sin(t*1.3)*.12,3.1-1.1*k,7.5-4.2*k);c.lookAt(1.2,1.5,-2.2);
+ roda(6,(t,dt,c)=>{window.tocaMusicaDelegacia?.();const k=ss(Math.min(1,t/5));c.position.set(7.5-4*k+Math.sin(t*1.3)*.12,3.1-1.1*k,7.5-4.2*k);c.lookAt(1.2,1.5,-2.2);
   pm.bracos[1].rotation.z=t>2?1.1+Math.sin(t*2.2)*.18:0;pm.rosto(t>3?'susto':'');if(t>3)nos.rosto('susto');
   pm.vivo(t,0);escrivao.vivo(t,2.3);nos.vivo(t,4.6);
   if(t>2){pm.bracos[1].rotation.x+=Math.sin(t*4.6)*.22;pm.bracos[0].rotation.z+=Math.sin(t*2.3)*.16;pm.cabeca.rotation.z+=Math.sin(t*4.6)*.07}
   escrivao.bracos.forEach((b,i)=>{b.rotation.x+=Math.sin(t*7+i*2.4)*.16;b.rotation.z+=Math.cos(t*6+i*2)*.12});
   escrivao.cabeca.rotation.x+=.22+Math.sin(t*1.8)*.05;
   return{w,rpm:0,mudo:true,txt:t<3?'Delegacia…':'“Quer o carro? Paga a fiança.”'}},()=>cobra(fim))}
-function cobra(fim){const H=window.HIST&&window.HISTORIA?.H,valor=H?Math.min(400,Math.max(0,H.d)):400,o=document.createElement('div');
+function cobra(fim){window.tocaMusicaDelegacia?.();const H=window.HIST&&window.HISTORIA?.H,valor=H?Math.min(400,Math.max(0,H.d)):400,o=document.createElement('div');
  o.style.cssText='position:fixed;inset:0;z-index:9;background:#000e;color:#fff;font:18px sans-serif;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;text-align:center;padding:20px';
  o.innerHTML='<h2>🚔 Carro apreendido</h2><p>'+(H?'Dinheiro: R$ '+(H.inf?'∞':H.d):'Pague para liberar o carro.')+'</p>';document.body.appendChild(o);pausado=true;
- const fecha=preso=>{if(H){if(!preso&&!H.inf)H.d-=valor;H.apreendido=preso;window.HIST.grava()}o.remove();pausado=false;if(!preso)window.somToca?.('liga',.7);fim();if(!dirigindo)ui()};
+ const fecha=preso=>{window.paraMusicaCutscene?.();if(H){if(!preso&&!H.inf)H.d-=valor;H.apreendido=preso;window.HIST.grava()}o.remove();pausado=false;if(!preso)window.somToca?.('liga',.7);fim();if(!dirigindo)ui()};
  const bt=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;o.appendChild(b)};
  bt(valor?'Pagar fiança: R$ '+valor:'Liberar (a Gabi pagou)',()=>fecha(false));if(H)bt('Agora não (carro fica preso)',()=>fecha(true))}
 window.delegacia=delegacia;
