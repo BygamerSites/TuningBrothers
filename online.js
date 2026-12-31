@@ -79,6 +79,7 @@ function lobby(){const p=pagina('Sala de espera'),c=sala.cfg;
  if(drift)escolha(p,'Pontos para vencer',[1000,3000,5000,10000,20000].map(n=>[n,n]),c.meta,v=>muda('meta',+v),off);
  else if(c.modo==='corrida')escolha(p,'Voltas',[1,2,3,5,7,10].map(n=>[n,n]),c.voltas,v=>muda('voltas',+v),off);
  escolha(p,'Tempo máximo',[[2,'2 min'],[3,'3 min'],[5,'5 min'],[10,'10 min'],[20,'20 min']],c.limite,v=>muda('limite',+v),off);
+ if(c.modo==='corrida')escolha(p,'Largada',[['derrapando','Chega derrapando'],['lancada','Já acelerando'],['simples','Sem cutscene']],c.saida||'derrapando',v=>muda('saida',v),off);
  escolha(p,'Nitro',[[1,'Ligado'],[0,'Desligado']],+c.nitro,v=>muda('nitro',v==='1'),off);
  escolha(p,'Colisão entre jogadores',[[1,'Ligada'],[0,'Desligada']],+c.colisao,v=>muda('colisao',v==='1'),off);
  if(!drift&&c.pista<2)E('p',p,'Nesta pista o pneu gasta. Pare no PIT para trocar.');
@@ -116,7 +117,7 @@ function modelo(cfg){const s0=S,c0=carro,ceu=$('v').style.background;S=JSON.pars
 function esconde(on){for(const b of menuP.querySelectorAll('button'))if(/Reiniciar|Trocar mapa|Voltar à garagem/.test(b.textContent))b.style.display=on?'none':'';sairB.style.display=on?'':'none'}
 function largar(){fimPalco();const c=sala.cfg;if(c.modo==='tuning')return oficina();d.hidden=true;tela(0);
  antes={S,atual,hist:window.HIST};window.HIST={grava(){}};S=meuCarro();S.var=c.vari;S.noite=false;atual=c.pista;montado='';montar();
- R_={cfg:c,outros:{},res:{},prontos:{},ordem:{},criado:performance.now(),fim:false,inicio:0,envio:0,ver:0};window.ON=API;modo(true);esconde(true);
+ R_={cfg:c,outros:{},res:{},prontos:{},ordem:{},criado:performance.now(),fim:false,inicio:0,envio:0,ver:0};window.ON=API;API.saida=()=>c.saida;modo(true);esconde(true);
  const fut=c.modo==='futebol',P=fut?[{x:0,z:0},{x:1,z:0}]:pista.P,a=Math.atan2(-(P[1].z-P[0].z),P[1].x-P[0].x),vaga=Math.max(0,sala.jogadores.findIndex(j=>j.id===eu.id)),lado=(vaga-(sala.jogadores.length-1)/2)*2.8;
  if(fut)poeCarro(vaga%2?35:-35,((vaga>>1)-1)*9,vaga%2?Math.PI:0);else poeCarro(P[0].x+Math.sin(a)*lado,P[0].z+Math.cos(a)*lado,a);
  for(const j of sala.jogadores)if(j.id!==eu.id){const g=new T.Group();try{g.add(modelo(j.carro))}catch(e){}
