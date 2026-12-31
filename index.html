@@ -1493,7 +1493,7 @@ function cidade(){const l=[];
   for(const f of[-1,1]){P(0,-h/2+1,f*d/2,1,2,.14,0x5a3520);for(const q of[-.3,.3]){P(q*w,.1,f*d/2,1.2,1.1,.12,0xf2eee4);P(q*w,.1,f*(d/2+.04),1,.9,.1,0x35546e);P(q*w,.1,f*(d/2+.07),.07,.9,.08,0xf2eee4)}}
   P(w*.28,h/2+1,0,.5,1.6,.5,0x8a4a38)}
  for(const[x,y,z,w,h,d,,r=0]of lotes.predio||[]){for(let v=-h/2+3;v<h/2;v+=3)l.push([x,y+v,z,w+.5,.16,d+.5,0xc9c3b8,r]);l.push([x,y+h/2+.5,z,w*.4,1,d*.4,0x55565c,r],[x,y+h/2+2,z,.12,2.5,.12,0x222222,r])}
- const P=pista?.P;let ant;if(P)for(let i=0;i<P.length-1;i+=14){const p=P[i],q=P[i+1],n=p.distanceTo(q)||1,o=pista.hw+2.6,x=p.x-(q.z-p.z)/n*o,z=p.z+(q.x-p.x)/n*o,y=chao(x,z);
+ const P=atual===5?pista?.P:null;let ant;if(P)for(let i=0;i<P.length-1;i+=14){const p=P[i],q=P[i+1],n=p.distanceTo(q)||1,o=pista.hw+2.6,x=p.x-(q.z-p.z)/n*o,z=p.z+(q.x-p.x)/n*o,y=chao(x,z);
   l.push([x,y+3.5,z,.22,7,.22,0x6b5138],[x,y+6.6,z,1.4,.12,.12,0x6b5138]);
   if(ant){const dx=x-ant[0],dz=z-ant[2],c=Math.hypot(dx,dz);if(c<60&&Math.abs(y-ant[1])<1.5)l.push([(x+ant[0])/2,(y+ant[1])/2+6.55,(z+ant[2])/2,c,.03,.03,0x151515,-Math.atan2(dz,dx)])}ant=[x,y,z]}
  lote(l)}
@@ -1510,6 +1510,7 @@ function pecas(){if(!carro||carro.userData.pecas)return;carro.userData.pecas=1;c
  }
 // pista: poeira, cascalho, marcas de pneu, poças e sujeira acumulando
 const po=bola('#fff6','#fff0'),poeira=[...Array(90)].map(()=>{const m=new T.Sprite(new T.SpriteMaterial({map:po,transparent:true,depthWrite:false}));m.visible=false;sc.add(m);return m});let ip=0;
+window.solta=(...a)=>solta(...a);
 function solta(p,c,t,vy,op=.6,vida=.9){const m=poeira[ip++%90];m.position.copy(p);m.material.color.set(c);m.userData={t:0,tam:t,vy,op,vida};m.visible=true}
 let luz=1,relogio=0;
 function noSol(p){const d=V(.8,.45,-.4),caixas=[];for(let i=0;i<colisao.length;i++){const q=colisao[i];if(!q.morto&&Math.abs(q[0]-p.x)<30&&Math.abs(q[1]-p.z)<30)caixas.push(q)}
@@ -1832,7 +1833,7 @@ function visual(){
  const nome=S.noite||atual===5?'noite':'tarde',v=VIS[nome];
  sc.fog.color.setHex(v.nevoa);sc.fog.near=v.perto;sc.fog.far=v.longe;
  hemi.color.setHex(v.hemi);hemi.groundColor.setHex(v.chao);hemi.intensity=v.hi;sol.color.setHex(v.sol);sol.intensity=v.si;
- if(atualVis!==nome){atualVis=nome;tela.style.filter=v.filtro;tela.style.background=v.ceu;capa.style.background=v.capa;capa.style.display=''}}
+ const chave=nome+!!window.realista;if(atualVis!==chave){atualVis=chave;tela.style.filter=v.filtro+(window.realista?(nome==='noite'?' brightness(.6)':' brightness(.74)'):'');tela.style.background=v.ceu;capa.style.background=v.capa;capa.style.display=''}}
 
 // sombra do meu carro: fotografa só o carro visto do sol e projeta no chão
 const lado=window.LEVE?256:512,alvo=new T.WebGLRenderTarget(lado,lado),olho=new T.OrthographicCamera(-3.6,3.6,3.6,-3.6,1,60),so=new T.Scene();

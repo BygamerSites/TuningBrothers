@@ -118,6 +118,8 @@ const monta1=monta;monta=function(n){monta1(n);postes.length=0;
    if(i%2){const c=carros[i%4].clone();c.position.set(x+6,.14,lado*62);c.rotation.y=PI/2;cena.add(c)}
    if(i%4===0){caixa(cena,.4,10,.4,0x23242a,x,5,lado*59);caixa(cena,2.4,.8,.5,0,x,10,lado*59,new T.MeshBasicMaterial({color:0xfff2c0}))}}
   return}
+ if(n!==5)return; // calçada, postes, carros parados e cavaletes: só no mapa de rua
+ if(n!==5)return;
  const terra=n===2,serra=n===3,calcada=!terra&&!serra;
  const P=pista.P,hw=pista.hw,lotes_={},M=new T.Object3D();
  const poe_=(cor,w,h,d,x,y,z,a)=>{(lotes_[cor]=lotes_[cor]||[]).push([w,h,d,x,y,z,a])};
@@ -214,19 +216,21 @@ function roda(dur,quadro,fim){window.musicaCorrida?.play?.()?.catch?.(()=>{});at
  ui.style.cssText='position:fixed;inset:0;z-index:7;border-block:9vh solid #000;color:#fff;font:italic bold 24px sans-serif;display:flex;align-items:flex-end;justify-content:center;text-shadow:0 2px 4px #000';
  document.body.appendChild(ui);let t=0,ant=performance.now(),acabou=false;
  const preto=document.createElement('div'),txt=document.createElement('div'),som=ronco();preto.style.cssText='position:fixed;inset:0;background:#000;pointer-events:none';txt.style.position='relative';ui.append(preto,txt);
- const sai=()=>{if(acabou)return;acabou=true;hud.forEach(([e,v])=>e.style.visibility=v);emprestado?.();trilha=null;S1=240;som.fim();ui.remove();preto.style.cssText+=';z-index:7;opacity:1;transition:opacity .7s';document.body.appendChild(preto);requestAnimationFrame(()=>requestAnimationFrame(()=>preto.style.opacity=0));setTimeout(()=>preto.remove(),900);removeEventListener('keydown',tec);ativo=false;fim()},tec=e=>e.key==='Enter'&&sai();
+ const sai=()=>{if(acabou)return;acabou=true;$('v').style.filter=filtroAntes;hud.forEach(([e,v])=>e.style.visibility=v);emprestado?.();trilha=null;S1=240;som.fim();ui.remove();preto.style.cssText+=';z-index:7;opacity:1;transition:opacity .7s';document.body.appendChild(preto);requestAnimationFrame(()=>requestAnimationFrame(()=>preto.style.opacity=0));setTimeout(()=>preto.remove(),900);removeEventListener('keydown',tec);ativo=false;fim()},tec=e=>e.key==='Enter'&&sai();
  ui.onclick=()=>t>1&&sai();const pular=document.createElement('button');pular.id='pular';pular.textContent='Pular ⏭';pular.style.cssText='position:absolute;right:14px;top:calc(-9vh + 8px);z-index:2;font:bold 15px sans-serif;padding:8px 16px;border:2px solid #fff;border-radius:20px;background:#000a;color:#fff;cursor:pointer';pular.onclick=e=>{e.stopPropagation();sai()};ui.appendChild(pular);const hud=[...document.body.children].filter(e=>e!==ui&&e.tagName!=='SCRIPT'&&e.tagName!=='CANVAS'&&!e.contains($('v'))).map(e=>[e,e.style.visibility]);hud.forEach(([e])=>e.style.visibility='hidden');addEventListener('keydown',tec);
  const desf=window.criaDesfoque(ui);let pronto=false,luzes_=null,fov=60;
  // acabamento de cinema: bordas escuras e correção de cor por estilo
  const grade=document.createElement('div');grade.style.cssText='position:absolute;inset:0;pointer-events:none;background:'+(window.realista
   ?'radial-gradient(ellipse at 50% 50%,#0000 45%,#000b 100%),linear-gradient(#10305a2e,#0000 45%,#ff8a3026)'
   :'radial-gradient(ellipse at 50% 50%,#0000 62%,#1a0636a8 100%),linear-gradient(#35d0ff14,#0000 50%,#ff4fa01f)');ui.prepend(grade);
+ const filtroAntes=$('v').style.filter,noiteC=atual===5||S.noite,tardeC=atual===1||atual===3||atual===4;
+ if(window.realista)$('v').style.filter=noiteC?'brightness(.6) saturate(.9) contrast(1.08)':tardeC?'brightness(.72) contrast(1.05)':'brightness(.94) saturate(.92)';
  (function f(agora){if(acabou)return;const dt=Math.min(.05,Math.max(0,(agora-ant)/1000));ant=agora;t+=dt;
   if(cam2.aspect!==innerWidth/innerHeight){cam2.aspect=innerWidth/innerHeight;cam2.updateProjectionMatrix()}
   const r=quadro(t,dt,cam2);txt.textContent=r.txt||'';const canta=fisica(r.w,dt);som.set(r.rpm??.6,t,canta||r.canta);preto.style.opacity=Math.max(0,1-t/.5,1-(dur-t)/.45);if(!pronto){pronto=true;estilo(r.w);if(r.w.userData.real){mapaReal(r.w);const real=window.realista;if(atual===5||S.noite){
    r.w.traverse(o=>{if(o.parent===r.w&&o.isLight)o.intensity*=real?.35:.6});
    for(const x of[-8,12,32,52]){const l=new T.PointLight(real?0xffa850:x%40?0x35d0ff:0xff4fa0,real?1.6:1.3,real?18:15,real?2:1);l.position.set(x,5,trilha?via(x,6).z:-1);r.w.add(l)}}}R.compile(r.w,cam2);ant=performance.now()}desf(window.realista?r.blur||0:0);// luz de contorno seguindo os carros, em todas as cenas
-  if(!luzes_){const real=window.realista;luzes_=[real?0xffb060:0xff4fa0,real?0x7fa8ff:0x35d0ff].map(k=>{const l=new T.PointLight(k,real?1.4:1.1,14,real?2:1);r.w.add(l);return l})}
+  if(!luzes_){const real=window.realista;luzes_=[real?0xffb060:0xff4fa0,real?0x7fa8ff:0x35d0ff].map(k=>{const l=new T.PointLight(k,real?.45:1.1,14,real?2:1);r.w.add(l);return l})}
   const alvo=r.w.carros?.[0];if(alvo)luzes_.forEach((l,i)=>l.position.set(alvo.position.x+(i?3:-3),2.6,alvo.position.z+(i?2.5:-2.5)));
   // lente: aproximação lenta dentro de cada plano e leve câmera na mão
   const corte=cam2.userData.p&&cam2.userData.p.distanceTo(cam2.position)>2.5;fov=corte||!cam2.userData.p?58:Math.max(46,fov-dt*3.5);cam2.userData.p=cam2.position.clone();

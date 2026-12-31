@@ -32,3 +32,6 @@ const render0=R.render.bind(R);R.render=(cen,c)=>{if(cen!==sc||c!==cam||!carro)r
  if(treme>.003){cam.position.x+=(Math.random()-.5)*treme;cam.position.y+=(Math.random()-.5)*treme;treme*=Math.exp(-9*dt)}
  render0(cen,c);carro.rotation.z=z;cam.position.copy(p)};
 })();
+
+// proteção: se algo der erro num quadro, o jogo continua em vez de travar
+{const d=dirigir;dirigir=function(t){try{d(t)}catch(e){console.error(e)}}}

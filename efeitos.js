@@ -38,7 +38,7 @@ let ests=0;
 const dirigir0=dirigir;dirigir=function(t){dirigir0(t);if(!carro||festa)return;
  const d=Math.atan2(Math.sin(deriva-ang),Math.cos(deriva-ang)),drift=Math.abs(vel)>8&&Math.abs(d)>.18&&Math.abs(d)<1.6;
  if(drift||ests)carro.children.forEach(o=>{if(o.userData.roda&&o.position.x>0){o.rotation.order='YZX';o.rotation.y=drift?Math.max(-.6,Math.min(.6,d)):0}});ests=drift;
- if(drift&&Math.random()<.6)for(const z of[-.95,.95])solta(carro.localToWorld(new T.Vector3(-1.4,.35,z)),0xdddddd,.6,1,.5,1.1)};
+ if(drift&&Math.random()<.6)for(const z of[-.95,.95])window.solta?.(carro.localToWorld(new T.Vector3(-1.4,.35,z)),0xdddddd,.6,1,.5,1.1)};
 
 window.tipoSaida=()=>window.ON?window.ON.saida?.()||'derrapando':saida;
 window.lanca=()=>lancar=true;
