@@ -11,7 +11,7 @@ const fs = require('fs'), path = require('path');
 const RAIZ = __dirname, rd = (p) => fs.readFileSync(path.join(RAIZ, p), 'utf8');
 const ex = (p) => fs.existsSync(path.join(RAIZ, p));
 const mime = (f) => f.endsWith('.mp3') ? 'audio/mpeg' : f.endsWith('.wav') ? 'audio/wav' : f.endsWith('.ogg') ? 'audio/ogg' : f.endsWith('.png') ? 'image/png' : f.endsWith('.jpg') ? 'image/jpeg' : 'application/octet-stream';
-const b64 = (p) => 'data:' + mime(p) + 'base64,' + fs.readFileSync(path.join(RAIZ, p)).toString('base64');
+const b64 = (p) => 'data:' + mime(p) + ';base64,' + fs.readFileSync(path.join(RAIZ, p)).toString('base64');
 const FONTE = ex('index.fonte.html') ? 'index.fonte.html' : 'index.html';
 
 let html = rd(FONTE);
