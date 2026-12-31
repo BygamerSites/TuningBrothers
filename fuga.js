@@ -358,7 +358,7 @@ function fuga(fim,cap=9){preparaTrilha();if(window.HIST)rival(transito[0],cap);c
    c.lookAt(alvo.x,(alvo.y||0)+.9,alvo.z)}
   else{const p=via(se-9,eL*.5+Math.sin(t*.7)*3);c.position.set(p.x+Math.sin(t*31)*.015,p.y+3.4,p.z);c.lookAt(ep.x,ep.y+1,ep.z)}
   luz.visible=t<19.3;if(esc){w.fog.near=8;w.fog.far=45}
-  return{w,txt,blur:t<16&&!(t>T0-.7&&t<T0+3)?5:0,rpm:esc?.1:.65+Math.sin(t*2.3)*.2}},fim)}
+  return{w,txt,blur:t<16&&!(t>T0-.7&&t<T0+3)?5:0,rpm:esc?.1:.65+Math.sin(t*2.3)*.2}},fim,true)}
 
 // perseguição e captura: bloqueio na rua, cerco e mãos para o alto
 function captura(fim){preparaTrilha();const w=mundo(true);w.userData.real=1;const eu=clona(carro);w.add(eu);w.carros=[eu];faroisDe(eu);
@@ -413,7 +413,7 @@ function captura(fim){preparaTrilha();const w=mundo(true);w.userData.real=1;cons
   else if(t<13.7){olha(168.8,7.4,2.1,171.7,5.2,.9);txt=t>12.8?'Algemados.':'No chão!'}
   else{olha(172,12,2.6+(t-13.7)*.5,168.5,4.6,1.1);txt='📻 “Central, suspeito detido.”'}
   c.lookAt(alvo.x,(alvo.y||0)+1,alvo.z);
-  return{w,txt,blur:t<6?5:0,canta:t>5&&t<6.8,rpm:t<5?.8:t<7?.4:.05}},()=>{try{sirene?.stop()}catch(x){}fim()});
+  return{w,txt,blur:t<6?5:0,canta:t>5&&t<6.8,rpm:t<5?.8:t<7?.4:.05}},()=>{try{sirene?.stop()}catch(x){}fim()},true);
  if(false){sirene=AC.createOscillator();const g=AC.createGain(),n=AC.currentTime;g.gain.value=.05;
   for(let i=0;i<20;i++)sirene.frequency.setValueAtTime(i%2?960:700,n+i*.6);sirene.connect(g);g.connect(AC.destination);sirene.start();sirene.stop(n+11)}}
 
