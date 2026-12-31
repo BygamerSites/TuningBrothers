@@ -6,10 +6,17 @@ let antes=performance.now(),vAnt=0,ac=0,merg=0,vm=0,treme=0,freia=0,ultimo=0;
 
 // capacete e ombros do piloto, visíveis pelos vidros
 function piloto(){if(!carro||carro.userData.piloto||S.f1)return;const g=new T.Group();
- const p=(geo,c,y)=>{const m=new T.Mesh(geo,new T.MeshLambertMaterial({color:c}));m.position.y=y;g.add(m)};
- p(new T.SphereGeometry(.17,16,12),0xe8382f,1.17);p(new T.CylinderGeometry(.14,.22,.3,10),0x20242c,.93);
- g.position.set(-.35,0,-.34);carro.add(g);carro.userData.piloto=g}
-
+ let capacete=0xe8382f,macacao=0x20242c;
+ try{const d=JSON.parse(localStorage.getItem('piloto'));if(d&&d.c)capacete=new T.Color(d.c).getHex();if(d&&d.m)macacao=new T.Color(d.m).getHex()}catch(e){}
+ const brilho=c=>new T.MeshPhongMaterial({color:c,shininess:80,specular:0x555555});
+ // capacete fechado: casco inteiro com viseira escura na frente (+x, o parabrisa) e queixeira
+ const casco=new T.Mesh(new T.SphereGeometry(.185,20,16),brilho(capacete));casco.scale.set(1.08,1,.96);casco.position.y=1.18;g.add(casco);
+ const viseira=new T.Mesh(new T.CylinderGeometry(.19,.19,.1,20,1,true,Math.PI/2-.75,1.5),new T.MeshPhongMaterial({color:0x0a1420,shininess:170,specular:0x999999,side:T.DoubleSide,transparent:true,opacity:.95}));viseira.scale.set(1.08,1,.96);viseira.position.y=1.21;g.add(viseira);
+ const queixeira=new T.Mesh(new T.CylinderGeometry(.188,.178,.12,20,1,true,Math.PI/2-.7,1.4),brilho(capacete));queixeira.scale.set(1.08,1,.96);queixeira.position.y=1.06;g.add(queixeira);
+ const faixa=new T.Mesh(new T.BoxGeometry(.3,.03,.07),brilho(0xffffff));faixa.position.set(0,1.36,0);g.add(faixa);
+ const torso=new T.Mesh(new T.CylinderGeometry(.15,.24,.34,12),new T.MeshLambertMaterial({color:macacao}));torso.position.y=.92;g.add(torso);
+ for(const z of[-.2,.2]){const ombro=new T.Mesh(new T.SphereGeometry(.09,12,10),new T.MeshLambertMaterial({color:macacao}));ombro.position.set(.02,1.02,z);g.add(ombro)}
+ g.position.set(-.22,0,-.34);carro.add(g);carro.userData.piloto=g}
 function onomatopeia(forte){const agora=performance.now();if(window.realista||agora-ultimo<700)return;ultimo=agora;
  const d=document.createElement('div');d.textContent=forte?'CRASH!':'POW!';
  d.style.cssText=`position:fixed;left:${30+Math.random()*40}%;top:${28+Math.random()*18}%;z-index:6;pointer-events:none;font:900 italic ${forte?64:44}px Impact,sans-serif;color:#ffe227;-webkit-text-stroke:3px #111;text-shadow:5px 5px 0 #e8382f`;

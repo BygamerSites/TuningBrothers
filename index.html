@@ -1224,6 +1224,7 @@ r.onended=()=>{proxima();atualiza()};
 const DRIFT=window.DRIFT||[''],dr=new Audio();dr.volume=.35;let j=Math.random()*DRIFT.length|0,driftou=false;
 const proximaD=()=>{j=(j+1)%DRIFT.length;dr.src='data:audio/mpeg;base64,'+DRIFT[j]};proximaD();
 dr.onended=()=>{proximaD();atualiza()};
+const CUT=new Audio('musica-cutscene.mp3');CUT.preload='auto';CUT.volume=.35;CUT.loop=false;
 const b=document.createElement('button');b.textContent='♫ Música: ligada';const cfg=document.createElement('div'),abre=document.createElement('button'),caixa=document.createElement('div');
 cfg.style.cssText='position:fixed;right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;display:flex;flex-direction:column;align-items:flex-end;gap:6px';
 caixa.id='painelAudio';caixa.hidden=true;caixa.style.cssText='flex-direction:column;gap:10px;width:230px;max-height:calc(100vh - 80px);overflow:auto;background:#12102af5;border:2px solid #ff2e88;border-radius:8px;padding:12px;box-shadow:0 10px 30px #0008';
@@ -1238,7 +1239,7 @@ if(somP){const s=document.createElement('button');s.textContent=somP.textContent
 b.onclick=()=>{desligada=!desligada;b.textContent=desligada?'♫ Música: desligada':'♫ Música: ligada';b.blur();atualiza()};
 function atualiza(){m.volume=vol/100*(hq?.4:1);const vale=dirigindo&&!hq&&atual!==3,drift=dirigindo&&!hq&&atual===3;
  if(driftou&&!dirigindo)proximaD();if(drift)driftou=true;else if(!dirigindo)driftou=false;
- if(liberado&&drift&&!pausado&&!desligada){if(dr.paused)dr.play().catch(()=>{})}else if(!dr.paused)dr.pause();
+ if(liberado&&drift&&!pausado&&!desligada){if(dr.paused)dr.play().catch(()=>{})}else if(!dr.paused)dr.pause();if(desligada&&!CUT.paused)CUT.pause();
  if(correndo&&!vale&&!dirigindo)proxima();if(vale)correndo=true;else if(!dirigindo)correndo=false;
  if(liberado&&vale&&!pausado&&!desligada){if(r.paused)r.play().catch(()=>{})}else if(!r.paused)r.pause();cfg.style.display=dirigindo||hq?'none':'flex';if(dirigindo||hq)abrir(false);if(liberado&&(!dirigindo||hq)&&!desligada){if(m.paused)m.play().catch(()=>{})}else if(!m.paused)m.pause()}
 for(const e of['pointerdown','keydown'])addEventListener(e,()=>{liberado=true;atualiza()},true);
@@ -1246,7 +1247,7 @@ if(window.tocarHQ){const hq0=window.tocarHQ;window.tocarHQ=(k,depois)=>{hq=true;
 setInterval(atualiza,200);// volume editável: controle nos menus e na pausa, salvo no navegador
 let vol=100;try{const s=localStorage.getItem('volMusica2');if(s!==null)vol=+s}catch(e){}
 const controles=[];
-const volume=v=>{vol=v;m.volume=v/100*(hq?.4:1);r.volume=dr.volume=v/100*.9;controles.forEach(c=>{c.i.value=v;c.t.textContent='Volume da música: '+v+'%'});try{localStorage.setItem('volMusica2',v)}catch(e){}};
+const volume=v=>{vol=v;m.volume=v/100*(hq?.4:1);r.volume=dr.volume=CUT.volume=v/100*.9;controles.forEach(c=>{c.i.value=v;c.t.textContent='Volume da música: '+v+'%'});try{localStorage.setItem('volMusica2',v)}catch(e){}};
 function controle(pai,css){const d=document.createElement('label'),t=document.createElement('span'),i=document.createElement('input');
  i.type='range';i.min=0;i.max=100;i.step=5;i.oninput=()=>volume(+i.value);i.onkeydown=e=>e.stopPropagation();i.onchange=()=>i.blur();d.style.cssText=css;d.append(t,i);pai.appendChild(d);controles.push({i,t});return d}
 controle(caixa,'display:flex;flex-direction:column;gap:4px;color:#fff;font:14px sans-serif');
@@ -1259,7 +1260,9 @@ efeitos(fx);
 let ac_;const reforco=()=>{}; /* musicas NAO passam pelo WebAudio: tocam direto, sem risco de ficarem mudas */
 addEventListener('pointerdown',reforco,true);addEventListener('keydown',reforco,true);
 volume(vol);
-window.musicaMenu=m;window.musicaCorrida=r;window.musicaDrift=dr})();
+window.musicaMenu=m;window.musicaCorrida=r;window.musicaDrift=dr;window.musicaCutscene=CUT;
+window.tocaMusicaCutscene=()=>{if(desligada)return;const inicia=()=>{const d=CUT.duration||0,ini=d>60?2+Math.random()*(d*.75-2):0;try{CUT.currentTime=ini}catch(e){}CUT.volume=vol/100*.9;CUT.playbackRate=1;CUT.play().catch(()=>{})};if(CUT.readyState>=1&&CUT.duration>0)inicia();else{CUT.onloadedmetadata=inicia;CUT.load()}};
+window.paraMusicaCutscene=()=>{try{CUT.pause()}catch(e){}}})();
 </script>
 <style>
 @media(pointer:coarse){
