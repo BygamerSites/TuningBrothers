@@ -7,7 +7,7 @@ const face=cores=>{const c=document.createElement('canvas');c.width=c.height=64;
 const lado=face(['#4a74ad','#8fabd0','#d5dbe2','#77706a','#38332f']),ceu=face(['#4a74ad','#4a74ad']),piso=face(['#38332f','#38332f']);
 const env=new T.CubeTexture([lado,lado,ceu,piso,lado,lado]);env.needsUpdate=true;
 function reflexos(){sc.traverse(m=>{const a=m.material,k=m.userData.k;if(!m.isMesh||!a||!a.isMeshPhongMaterial)return;
- const forca=/^(lataria|capo|teto|dianteira|traseira|saia|kit|aerofolio)$/.test(k)?.22:/^(roda|vidro)$/.test(k)?.35:0,e=on?(/^(roda|vidro)$/.test(k)||forca?window.envCarro||env:env):null;
+ const forca=/^(lataria|capo|teto|dianteira|traseira|saia|kit|aerofolio)$/.test(k)?.32:/^(roda|vidro)$/.test(k)?.35:0,e=on?(/^(roda|vidro)$/.test(k)||forca?window.envCarro||env:env):null;
  if(!forca||a.envMap===e)return;
  if(!a.userData.orig)a.userData.orig={s:a.specular.clone(),b:a.shininess};
  a.envMap=e;a.combine=T.MixOperation;a.reflectivity=forca;a.specular.copy(a.userData.orig.s);a.shininess=a.userData.orig.b;
@@ -35,7 +35,7 @@ R.render=(cen,c)=>{if(!on||cen!==sc||c!==cam)return render0(cen,c);
  ambiente();render0(cen,c);sol.color.copy(antes);sol.intensity=si;hemi.intensity=hi};
 const botoes=[];let ult;
 function liga(v){on=window.realista=v;localStorage.setItem('realista',v?'1':'0');
- R.toneMapping=v?T.ACESFilmicToneMapping:T.NoToneMapping;R.toneMappingExposure=v?1:1;$('v').style.filter='';filtro.style.display='none';brilho.style.display=v?'':'none';
+ R.toneMapping=v?T.ACESFilmicToneMapping:T.NoToneMapping;R.toneMappingExposure=v?1.15:1;$('v').style.filter='';filtro.style.display='none';brilho.style.display=v?'':'none';
  reflexos();sc.traverse(m=>{if(m.material)m.material.needsUpdate=true});
  botoes.forEach(b=>b.textContent='Modo Realista: '+(v?'ligado':'desligado'))}
 for(const pai of[$('m1'),menuP]){const b=document.createElement('button');b.onclick=()=>{liga(!on);b.blur()};pai.appendChild(b);botoes.push(b)}

@@ -472,10 +472,10 @@ function monta(n){montado=n+'-'+(S.var||0);cena.traverse(m=>{m.geometry?.dispose
   const fita=(d1,y1,d2,y2,cor,mat={})=>{const v=[],c=[],k=new T.Color();for(const s of[-1,1])for(let i=0;i<N-(ab?1:0);i++){const q=[i,(i+1)%N].map(j=>{const a=P[(j+N-1)%N],b=P[(j+1)%N],l=Math.hypot(b.x-a.x,b.z-a.z),nx=-(b.z-a.z)/l*s,nz=(b.x-a.x)/l*s;return[[d1,y1],[d2,y2]].map(([d,y])=>{const x=P[j].x+nx*d,z=P[j].z+nz*d;return[x,chao(x,z)+y,z]})});
      const[x,,z]=q[0][0];if(noPit(x,z,n,hw)||atalho(x,z,7)||P.some((p,j)=>j%3===0&&Math.hypot(p.x-x,p.z-z)<d1-.8))continue;k.set(cor(i));for(const p of[q[0][0],q[1][0],q[0][1],q[0][1],q[1][0],q[1][1]]){v.push(...p);c.push(k.r,k.g,k.b)}}
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();obj(g,lam(0xffffff,Object.assign({vertexColors:true,side:T.DoubleSide},mat)),0,0,0,cena)};
-  const zeb=i=>(i>>1)%2?0xd8262c:0xf2f2f2;
+  const zeb=()=>0xf2f2f2; // borda branca, sem vermelho
   if(n!==2){fita(hw-1,.14,hw+.1,.16,zeb);}
-  if(n===0){fita(hw+1.5,0,hw+1.5,1.3,i=>i%40<20?0xd9d9d6:0x1d5fc4);fita(hw+1.5,1.3,hw+2.1,1.3,zeb);fita(hw+2,1.3,hw+2,4.2,()=>0xbfc6cf,{transparent:true,opacity:.22,depthWrite:false});fita(hw+2,4.1,hw+2,4.3,()=>0x777f88)}
-  if(n===1)fita(hw+2.7,0,hw+2.7,1.6,i=>i%30<15?0x1d7a44:0xf2f2f2);
+  if(0){fita(hw+1.5,0,hw+1.5,1.3,i=>i%40<20?0xd9d9d6:0x1d5fc4);fita(hw+1.5,1.3,hw+2.1,1.3,zeb);fita(hw+2,1.3,hw+2,4.2,()=>0xbfc6cf,{transparent:true,opacity:.22,depthWrite:false});fita(hw+2,4.1,hw+2,4.3,()=>0x777f88)}
+  if(0)fita(hw+2.7,0,hw+2.7,1.6,i=>i%30<15?0x1d7a44:0xf2f2f2);
   
   const perto=(x,z,d)=>P.some((p,j)=>j%4===0&&Math.hypot(p.x-x,p.z-z)<d);
   if(n!==5)for(let i=0;i<2600;i++){const x=-340+rnd()*1150,z=-720+rnd()*900;if((n===1&&i%2)||perto(x,z,hw+24)||(x>-200&&x<40&&z>0&&z<90)||(n===3&&Math.hypot(x-60,z+260)<60))continue;const h=.8+rnd()*.9;poe('tronco',x,h,z,.8,2*h,.8,0x4a3526);for(let m=0;m<2;m++)poe('pinheiro',x,h*(3+m*1.7),z,h*(3-m),h*3.2,h*(3-m),um([0x2f5a2a,0x3c6b31,0x285226]))}
@@ -881,8 +881,11 @@ function cenario(tipo){const{P,hw}=pista,livre=(x,z)=>!P.some((p,j)=>j%3===0&&Ma
 
 function monte_(i){const c=C[i],n=c[1],g0=gera,p0=PISTAS[n],v=S.var;S.var=0;
  if(n===5)gera=()=>traco(c[2],i);else if(c[2])PISTAS[n]=[c[3],c[4],traco(c[2],i)];
- montado='';monta(n);gera=g0;if(p0)PISTAS[n]=p0;if(n===5&&instancias.predio)instancias.predio.visible=c[8]==='obras';
- if(c[8])cenario(c[8]);S.var=v}
+ montado='';monta(n);gera=g0;if(p0)PISTAS[n]=p0;if(n===5&&instancias.predio)instancias.predio.visible=true;
+ if(c[8])cenario(c[8]);
+ if(c[8]==='serra'){const{P,hw}=pista,m=lam(0x2b3b33,{flatShading:true}),g=new T.ConeGeometry(1,1,7);for(let i=0;i<P.length;i+=18)for(const s of[-1,1]){const p=P[i],q=P[(i+1)%P.length],l=p.distanceTo(q)||1,x=p.x-s*(q.z-p.z)/l*70,z=p.z+s*(q.x-p.x)/l*70,raio=24+i%5*4,alt=34+i%7*7;
+  if(P.some((a,j)=>j%3===0&&Math.hypot(a.x-x,a.z-z)<raio+hw+18))continue;const o=obj(g,m,x,chao(x,z)+alt/2-2,z,cena);o.scale.set(raio,alt,raio)}}
+ S.var=v}
 
 
 const grava=()=>{if(H.inf)H.d=999999999;if(window.HIST&&H.at&&!previa)H.carros[H.at]=JSON.parse(JSON.stringify(S));if(noDev)devParaH();try{localStorage.setItem(noDev?'historiaDev':'historia2',JSON.stringify(noDev?Hdev:H))}catch(e){}};
@@ -1877,4 +1880,5 @@ R.render=(cen,c)=>{if(cen!==sc||c!==cam)return antes(cen,c);
 </script>
 <script src="efeitos.js"></script>
 <script src="fuga.js"></script>
+<script src="acabamento.js"></script>
 </body></html>

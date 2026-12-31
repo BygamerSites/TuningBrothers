@@ -31,7 +31,7 @@ let rolo=0,rumo=0;
 const render1=R.render.bind(R);R.render=(cen,c)=>{if(cen!==sc||c!==cam||!carro||!dirigindo||pausado||festa)return render1(cen,c);
  const p=cam.position.clone(),q=cam.quaternion.clone(),x=carro.rotation.x,y=carro.rotation.y;
  const giro=Math.atan2(Math.sin(y-rumo),Math.cos(y-rumo));rumo=y;rolo+=(Math.max(-.07,Math.min(.07,giro*vel*.006))-rolo)*.1;carro.rotation.x=x+rolo;
- if(modoCam===1){const fx=Math.cos(ang),fz=-Math.sin(ang),a=carro.position;cam.position.set(a.x-fx*6,a.y+.95,a.z-fz*6);cam.lookAt(a.x+fx*4,a.y+.7,a.z+fz*4)}
+ if(localStorage.getItem('camera')==='1'){const fx=Math.cos(ang),fz=-Math.sin(ang),a=carro.position;cam.position.set(a.x-fx*6,a.y+.95,a.z-fz*6);cam.lookAt(a.x+fx*4,a.y+.7,a.z+fz*4)}
  const k=window.realista?Math.max(0,Math.abs(vel)-30)*.0012:0;cam.position.x+=(Math.random()-.5)*k;cam.position.y+=(Math.random()-.5)*k;
  render1(cen,c);cam.position.copy(p);cam.quaternion.copy(q);carro.rotation.x=x};
 let ests=0;
