@@ -850,8 +850,8 @@ try{Object.assign(H,JSON.parse(localStorage.getItem('historia2')))}catch(e){}
 let Hdev={f:0,d:0,at:null,carros:{},hq:0};
 try{Object.assign(Hdev,JSON.parse(localStorage.getItem('historiaDev')))}catch(e){}
 let noDev=false; // true só enquanto o modo dev está ativo
-const trocaSave=dev=>{const outro=dev?Hdev:H;H.f=outro.f;H.d=outro.d;H.at=outro.at;H.carros=outro.carros;H.hq=outro.hq;for(const k of['bmw','correu','perdeuBMW','hellcat','recuperouBMW'])H[k]=outro[k];H.inf=outro.inf};
-const devParaH=()=>{Hdev.f=H.f;Hdev.d=H.d;Hdev.at=H.at;Hdev.carros=H.carros;Hdev.hq=H.hq;for(const k of['bmw','correu','perdeuBMW','hellcat','recuperouBMW'])Hdev[k]=H[k]};
+const trocaSave=dev=>{const outro=dev?Hdev:H;H.f=outro.f;H.d=outro.d;H.at=outro.at;H.carros=outro.carros;H.hq=outro.hq;for(const k of['bmw','correu','perdeuBMW','hellcat','recuperouBMW','fase0'])H[k]=outro[k];H.inf=outro.inf};
+const devParaH=()=>{Hdev.f=H.f;Hdev.d=H.d;Hdev.at=H.at;Hdev.carros=H.carros;Hdev.hq=H.hq;for(const k of['bmw','correu','perdeuBMW','hellcat','recuperouBMW','fase0'])Hdev[k]=H[k]};
 const MP=[0,900,2000,3500,5500,8000,11000,15000,20000];
 // cada motor comprado sobe a máxima: do piso ao teto do nível do carro
 // qualidade do carro vem do preço (0 nos iniciais, 1 no mais caro); o mesmo motor rende mais num carro melhor
@@ -905,49 +905,50 @@ function novoCarro(m,n){const c=JSON.parse(JSON.stringify(livre));Object.assign(
  for(const k of['lataria','capo','teto','dianteira','traseira','retrovisor'])c.cor[k]={a:'#b9bfcc',b:'#00e5ff',g:false,d:'x'};for(const k in c.neon)c.neon[k]=false;return c}
 const pinta_=(c,ps,cor)=>{for(const k of ps)c.cor[k]={a:cor,b:'#00e5ff',g:false,d:'x'}};
 const adesivo=(d,y,w,h,r,a,b)=>({d,p:'ambos',x:50,y,w,h,r,a,b,inv:false,txt:''});
-function darBMW(force){if(!force&&(H.at||H.f||H.perdeuBMW))return;const c=novoCarro(3,0);
+function darBMW(force){if(!force&&(H.at||H.f||H.perdeuBMW))return;const histSalva=window.HIST;window.HIST=null;const c=novoCarro(3,0);
  pinta_(c,['lataria','traseira','retrovisor'],'#1457d9');pinta_(c,['capo','teto','dianteira'],'#c8ced8');
- c.dec={lista:[adesivo('Faixas',45,3.8,.8,-24,'#d4dae4','#8a93a6')],faixa:'',corFaixa:'#ffffff'};H.at='3,0';H.carros[H.at]=c;H.bmw=1;grava()}
-function perdeBMW(){if(!H.bmw||H.perdeuBMW||!H.correu||!window.cenaBMW)return;H.perdeuBMW=1;
- delete H.carros['3,0'];H.carros['0,0']=H.carros['0,0']||novoCarro(0,0);H.at='0,0';S=copia(H.carros[H.at]);previa=null;montar();grava();
+ c.dec={lista:[adesivo('Faixas',45,3.8,.8,-24,'#d4dae4','#8a93a6')],faixa:'',corFaixa:'#ffffff'};const jaTinhaBMW=!!H.bmw;H.carros['3,0']=c;if(!jaTinhaBMW)H.at='3,0';H.bmw=1;grava();window.HIST=histSalva}
+function perdeBMW(){if(!H.bmw||H.perdeuBMW||!H.correu||!window.cenaBMW||!window._fase0Atual)return;H.perdeuBMW=1;window._fase0Atual=false;
+ delete H.carros['3,0'];if(H.at==='3,0'){H.carros['0,0']=H.carros['0,0']||novoCarro(0,0);H.at='0,0';S=copia(H.carros[H.at])}previa=null;montar();grava();
  window.cenaBMW(()=>{pausado=false;ui();alert_('Você ficou a pé. A equipe te emprestou um Honda.')})}
 const alert_=m=>{const e=div('position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:30;background:#000d;color:#fff;font:bold 16px sans-serif;padding:10px 16px;border-radius:8px');e.textContent=m;setTimeout(()=>e.remove(),4000)};
 function daHellcat(){const k='8,4',c=H.carros[k]||novoCarro(8,4);pinta_(c,['lataria','capo','teto','dianteira','traseira','retrovisor'],'#111111');
  c.dec={lista:[adesivo('Chamas',38,4.4,.65,0,'#ff5a00','#ffd000')],faixa:'',corFaixa:'#ffffff'};H.carros[k]=c;H.at=k;H.hellcat=1;previa=null;S=copia(c);montar();grava()}
-function corre(cap){if(H.apreendido&&window.delegacia)return window.delegacia(()=>{});window.HIST.chefe=cap!=null;const back={pista:atual};at={i:cap,...back};tela(0);
+function corre(cap){if(H.apreendido&&window.delegacia)return window.delegacia(()=>{});window.HIST.chefe=cap!=null;window._fase0Atual=(cap===-1);const back={pista:atual};at={i:cap,...back};tela(0);
  S.var=cap==null?(S.mv||0):0;
- if(cap==null){atual=S.mp||0;S.noite=false;montado=''}else{const c=C[cap];atual=c[1];S.noite=!!c[6];monte_(cap);S.var=0}
+ if(cap==null){atual=S.mp||0;S.noite=false;montado=''}else if(cap===-1){atual=0;S.noite=false;S.var=0;montado=''}else{const c=C[cap];atual=c[1];S.noite=!!c[6];monte_(cap);S.var=0}
  troca.style.display='none';modo(true);
- if(cap!=null){const c=C[cap];$('v').style.background=c[5];sc.fog.color.set(c[5]);chuva.visible=!!c[7]}}
+ if(cap!=null&&cap>=0){const c=C[cap];$('v').style.background=c[5];sc.fog.color.set(c[5]);chuva.visible=!!c[7]}}
 
 const larga0=larga;larga=function(){larga0();if(!at)return;fase=0;t=0;breu.style.display='none';aviso_.textContent='';
- const i=at.i,V=(i==null?topo(S.marca,S.nivel,0,0)*.95:topo(0,Math.min(3,i/3|0),[0,0,1,1,2,2,3,3,4,4][i],0)*(.83+i*.012))/3.6;
+ const i=at.i,V=(i==null?topo(S.marca,S.nivel,0,0)*.95:i===-1?topo(0,3,4,0)*.95:topo(0,Math.min(3,i/3|0),[0,0,1,1,2,2,3,3,4,4][i],0)*(.83+i*.012))/3.6;
  transito.forEach((q,k)=>q.v=V*(1+k*.012))};
 const trafego1=trafego;trafego=function(dt){trafego1(dt);if(at)vel=Math.min(vel,meu()/3.6)};
 const trafego0=trafego;trafego=function(dt){trafego0(dt);if(!at||at.i==null)return;
  if(chuva.visible){chuva.position.set(px,cy,pz);const a=pg.attributes.position;for(let i=0;i<a.count;i++)a.setY(i,(a.getY(i)-25*dt+20)%20);a.needsUpdate=true}
- const e=C[at.i][9],fr=prog/(pista.N*3);if(!e||tempo<0)return;
+ const e=at.i===-1?'motor':C[at.i][9],fr=prog/(pista.N*3);if(!e||tempo<0)return;
  const diz=s=>aviso_.textContent=s;
  if(!fase&&fr>(e==='freio'?.08:.45)){fase=1;t=0}
  if(!fase)return;t+=dt;
  if(e==='freio'){tecla[' ']=0;diz('O freio de mão arrebentou! Use o peso do carro');snEvento('freio-mao-arrebentou','freio-mao-arrebentou.wav')}
  if(e==='turbo'){vel=Math.min(vel,meu()/3.6*.85);diz('Turbo estourado! Use o vácuo e freie tarde');snEvento('turbo-estourado','turbo-estourado.wav')}
+ if(e==='motor'){vel=Math.max(0,vel-dt*8);diz('O motor estourou! O carro tá morrendo…');if(t<1)try{snEvento('motor-estourado','motor-estourado.wav')}catch(_){}}
  if(e==='pneu'){if(t<4){vel=0;diz('Pneu furado! Trocando...');snEvento('pneu-furado-troca','pneu-furado.wav')}else diz('')}
  if(e==='limpador'){breu.style.display='block';diz('Limpador quebrado! Gabi: siga o minimapa');snEvento('limpador-quebrado','limpador-quebrado.wav')}
  if(e==='farol'){breu.style.display=t<14?'block':'none';diz(t<14?'Pane elétrica!':'Nando religou as luzes');if(t<14)snEvento('pane-eletrica','pane-eletrica.wav');else{try{snFala('nando-religou-luzes.wav')}catch(e){}}}
  if(t>18&&e!=='turbo')diz('')};
 
 
-const modo0=modo;modo=function(on){modo0(on);if(!on&&at){atual=at.pista;at=null;montado='';S.noite=false;chuva.visible=false;breu.style.display='none';aviso_.textContent='';troca.style.display='';montar();ui();perdeBMW()}};
+const modo0=modo;modo=function(on){const eraFase0=!on&&at&&at.i===-1;modo0(on);if(!on&&at){atual=at.pista;at=null;montado='';S.noite=false;chuva.visible=false;breu.style.display='none';aviso_.textContent='';troca.style.display='';montar();ui();if(eraFase0)perdeBMW();else window._fase0Atual=false}};
 const fim0=telaFinal;telaFinal=function(ok,msg){if(!at)return fim0(ok,msg);pausado=true;const i=at.i;let g=0;
- if(i==null)g=ok?800+H.f*300:150;else if(ok&&i===H.f){g=1500+i*1200;H.f++;sel=Math.min(9,H.f)}H.d+=g;H.correu=1;grava();
+ if(i===-1){H.fase0=1;H.correu=1;grava()}else if(i==null)g=ok?800+H.f*300:150;else if(ok&&i===H.f){g=1500+i*1200;H.f++;sel=Math.min(9,H.f)}H.d+=g;if(i!==-1)H.correu=1;grava();
  const final_=ok&&i===9;
- telaFim.style.display='flex';telaFim.style.background='#000d';telaFim.innerHTML=`<h1>${ok?'Venceu!':'Perdeu'}</h1><p>${msg}</p><p>${g?'+ R$ '+g:''}</p>`;
- for(const[n,fn]of[['Continuar',()=>modo(false)],['Correr de novo',()=>{larga();consertar()}]])el('button',telaFim,n,()=>{telaFim.style.display='none';pausado=false;fn()});
+ telaFim.style.display='flex';telaFim.style.background='#000d'; telaFim.innerHTML=`<h1>${i===-1?'O motor estourou!':ok?'Venceu!':'Perdeu'}</h1><p>${i===-1?'Sua BMW morreu no meio de Daytona…':msg}</p><p>${g?'+ R$ '+g:''}</p>`;
+ for(const[n,fn]of(i===-1?[['Continuar',()=>modo(false)]]:[['Continuar',()=>modo(false)],['Correr de novo',()=>{larga();consertar()}]]))el('button',telaFim,n,()=>{telaFim.style.display='none';pausado=false;fn()});
  // HQ do capítulo DEPOIS da corrida (nunca antes de iniciar): escondendo o resultado e tocando a sequência
- if(i!=null&&window.tocarHQ){telaFim.style.display='none';tocarHQ(i+1,()=>{const mostra=()=>{pausado=true;telaFim.style.display='flex'};
+ if(i!=null&&i>=0&&window.tocarHQ){telaFim.style.display='none';tocarHQ(i+1,()=>{const mostra=()=>{pausado=true;telaFim.style.display='flex'};
    if(!final_||!window.cenaHellcat)return mostra();
-   window.cenaHellcat(()=>{H.recuperouBMW=1;darBMW(true);telaFim.querySelector('p').textContent='Você venceu! A sua BMW voltou pra você.';mostra()})})}};
+   window.cenaHellcat(()=>{H.recuperouBMW=1;darBMW(true);telaFim.querySelector('p').textContent='Você venceu! A sua BMW voltou pra você e entrou no seu inventário (Meus carros).';mostra()})})}};
 // Ç pula a corrida (conta como vitória)
 addEventListener('keydown',e=>{if(dirigindo&&at&&!festa&&e.key.toLowerCase()==='ç'){menuP.style.display='none';telaFim.style.display='none';telaFinal(true,'Corrida pulada')}});
 
@@ -961,11 +962,12 @@ const ui0=ui;ui=function(){if(!window.HIST)return ui0();
   if(aba_==='corridas'){el('h3',c,'Corrida de grana');el('p',c,NOMES[S.mp||0]+': '+VARS[S.mp||0][S.mv||0]);const im=el('img',c);im.onerror=()=>{im.style.display='none'};im.src=foto(S.mp||0,S.mv||0);im.alt='';im.style.width='100%';el('p',c,'Vitória: R$ '+(800+H.f*300)+'. Perdeu: R$ 150.');bt(s,'Correr',()=>corre(null),true)}
   if(aba_==='mapa')[0,1,2,5].forEach(m=>{el('h3',c,NOMES[m]);VARS[m].forEach((n,v)=>bt(linha(),n,()=>{S.mp=m;S.mv=v;aba_='corridas';ui()},(S.mp||0)===m&&(S.mv||0)===v))});
   if(aba_==='chefao'){C.forEach((x,i)=>bt(u,i+1,()=>{sel=i;ui()},sel===i,i>H.f));const x=C[sel];el('h3',c,x[0]+(sel<H.f?' (vencido)':''));el('p',c,x[10]);el('p',c,sel<H.f?'Já vencido.':'Prêmio: R$ '+(1500+sel*1200));
-   bt(s,'Correr',()=>corre(sel),true);if(window.tocarHQ)bt(s,'Ver HQ',()=>tocarHQ(sel+1,()=>{}))}
+   bt(s,'Correr',()=>corre(!H.fase0&&!H.perdeuBMW&&!H.f&&!H.correu&&H.at==='3,0'?-1:sel),true);if(window.tocarHQ)bt(s,'Ver HQ',()=>tocarHQ(sel+1,()=>{}))}
   bt(s,'Menu principal',sairHist)}
  else if(aba==='carro'){c.innerHTML='';
   if(previa){const[m,n]=previa.split(',').map(Number),tem=H.carros[previa],custo=tem||!H.at?0:preco(m,n);el('h3',c,nomeCarro(previa)+(custo?': R$ '+custo:''));el('p',c,'Máxima: '+topo(m,n,0,0)+' km/h de fábrica, '+topo(m,n,99,1)+' km/h com tudo no máximo.');const r=linha();bt(r,'Confirmar',confirma,true,H.d<custo);bt(r,'Cancelar',()=>{cancela();ui()});if(H.d<custo)el('p',c,'Faltam R$ '+(custo-H.d)+'.')}
-  if(!H.at){el('h3',c,'Escolha seu primeiro carro');[0,1,2].forEach(m=>bt(linha(),nomeCarro(m+',0'),()=>ver(m+',0'),previa===m+',0'))}
+  if(!H.at&&!H.fase0){el('h3',c,'Fase 0 — Daytona');el('p',c,'Você começa com a sua BMW. Corre até o motor estourar… e o rival vai levar seu carro embora. Depois a equipe te empresta um carro pra fase 1.');const r0=linha();bt(r0,'Correr a Fase 0',()=>corre(-1),true)}
+  else if(!H.at){el('h3',c,'Escolha seu primeiro carro');[0,1,2].forEach(m=>bt(linha(),nomeCarro(m+',0'),()=>ver(m+',0'),previa===m+',0'))}
   else{if(!previa){el('h3',c,'Motor');const r=linha();motores.slice(0,MP.length).forEach((m,i)=>{const tem=S.motores.includes(i);bt(r,m[0]+(tem?'':' R$ '+custo(MP[i])),()=>{if(!tem){H.d-=custo(MP[i]);S.motores.push(i)}S.motor=i;montar();save();ui()},S.motor===i,!tem&&H.d<custo(MP[i]))})}
    el('h3',c,'Upgrades');el('p',c,qual()<.35?'Carro simples: cada upgrade inclui reforço de cabeçote e chassi, por isso custa mais.':'Carro preparado de fábrica: upgrades mais baratos.');if(!previa)for(const k in UP){const r=linha(),n=S.up?.[k]||0;el('b',r,UP[k]+' '+n+'/3');n<3?bt(r,'Melhorar R$ '+custo(PU[n]),()=>{H.d-=custo(PU[n]);S.up={...S.up,[k]:n+1};montar();save();ui()},false,H.d<custo(PU[n])):el('span',r,'Máximo')}
    opcoesExtra(c);el('h3',c,'Meus carros');const g=linha();Object.keys(H.carros).forEach(k=>bt(g,nomeCarro(k),()=>ver(k),(previa||H.at)===k));
@@ -973,12 +975,13 @@ const ui0=ui;ui=function(){if(!window.HIST)return ui0();
  size()};
 
 const b=$('livre').nextElementSibling;b.disabled=false;b.innerHTML='Modo história<small>Lucas e a equipe contra 10 grupos rivais</small>';
-b.onclick=()=>{livre=S;window.HIST={grava};darBMW();if(H.at)S=JSON.parse(JSON.stringify(H.carros[H.at]));else S=novoCarro(0,0);montar();tela(0);aba='carro';aba_=H.at?'chefao':'carro';sel=Math.min(9,H.f);alvo=vistas.carro.slice();ui();
+const entraHistoria=()=>{livre=S;window.HIST={grava};const saveNovo=!H.fase0&&!H.perdeuBMW&&!H.f&&!H.correu&&(!H.at||H.at==='3,0')&&Object.keys(H.carros).every(k=>k==='3,0');darBMW();if(H.at)S=JSON.parse(JSON.stringify(H.carros[H.at]));else S=novoCarro(0,0);montar();tela(0);aba='carro';aba_=H.at?'chefao':'carro';sel=Math.min(9,H.f);alvo=vistas.carro.slice();ui();
+ if(saveNovo){corre(-1);return}
  if(!H.hq&&window.tocarHQ){H.hq=1;tocarHQ(0,()=>{})}};
+b.onclick=entraHistoria;
 // Botão secreto do 2º modo história: só aparece após o código de quem fez o jogo (mesmo HESOYAM)
 const btDev=$('histDev');
-const entraDev=()=>{livre=S;noDev=true;trocaSave(true);window.HIST={grava};darBMW();if(H.at)S=JSON.parse(JSON.stringify(H.carros[H.at]));else S=novoCarro(0,0);montar();tela(0);aba='carro';aba_=H.at?'chefao':'carro';sel=Math.min(9,H.f);alvo=vistas.carro.slice();ui();
- if(!H.hq&&window.tocarHQ){H.hq=1;tocarHQ(0,()=>{})}};
+const entraDev=()=>{noDev=true;trocaSave(true);entraHistoria()};
 btDev.onclick=entraDev;
 // F1: passa de 400 km/h, gruda no chão e não quebra
 const motorN0=motor,curva0=CURVA,resp0=RESP,dano_=danificar,novo0=novoCarro;
@@ -1455,7 +1458,7 @@ function interior(){const old=carro.userData.int;if(old&&old.parent===carro&&old
  const tom=[0x1b1c21,0x3a1f1a,0x14233a,0x2e2a22][(S.marca||0)%4],ag=g.userData.ag=[],roupa=f1?0xc22b2b:0x2b3a55,cz=f1?0:-.38;
  const vol=new T.Group();vol.position.set(f1?.22:.28,f1?.82:.98,cz);vol.rotation.z=-.25;g.add(vol);const rodas=[];
  if(f1){// cockpit aberto de F1: bico, halo, pneus, asa, volante retangular com tela e luzes
-  p(C(1,1,4),0x222327,0,.3,0).scale.set(.01,.01,.01);
+  p(C(1,1,4),0x222327,0,.3,0).scale.set(.01,.01,.01);p(B(2.6,.06,1.2),0x121316,-.2,.3,0);p(B(1.6,.4,.07),0x15161a,-.1,.52,.58);p(B(1.6,.4,.07),0x15161a,-.1,.52,-.58);p(B(.07,.5,1.2),0x15161a,.85,.55,0);
   p(new T.CylinderGeometry(.09,.3,2.3,14),0xc22b2b,1.6,.68,0,0,0,-Math.PI/2);p(B(.3,.05,1.9),0x14151a,2.75,.34,0);for(const s of[-1,1]){p(B(.36,.22,.04),0xc22b2b,2.75,.42,s*.95);
    const r=p(C(.36,.34,18),0x121214,1.55,.5,s*.9,Math.PI/2);rodas.push(r);p(C(.17,.36,8),0x9aa0a8,0,0,0,0,0,0,r);p(B(.05,.04,.55),0x222327,1.55,.55,s*.55);
    p(B(1.6,.34,.16),0xc22b2b,-.2,.72,s*.42);p(B(1.5,.06,.2),0x101014,-.2,.9,s*.42);
@@ -1465,7 +1468,7 @@ function interior(){const old=carro.userData.int;if(old&&old.parent===carro&&old
   for(const s of[-1,1]){p(B(.05,.17,.07),0x101014,0,-.02,s*.2,0,0,0,vol);for(let i=0;i<3;i++)p(C(.016,.02),[0xf6c514,0x3ecb1e,0xd03a2f][i],-.035,.04-i*.05,s*.13,0,0,Math.PI/2,vol)}
   g.userData.luzes=[...Array(9)].map((_,i)=>p(B(.012,.014,.022),0x222222,-.033,.085,-.11+i*.0275,0,0,0,vol))}
  else{// carro de rua: assoalho, painel, saídas de ar, câmbio, retrovisor e parabrisa
-  p(B(2,.05,1.75),0x121316,-.1,.3,0);p(B(.42,.22,1.75),tom,.62,.9,0);p(B(.5,.05,1.75),0x2a2c33,.58,1.02,0);p(B(.12,.12,.5),0x14151a,.46,1.08,-.38);
+  p(B(3.8,.06,1.84),0x121316,-.35,.29,0);p(B(.08,.85,1.84),0x15161a,.62,.68,0);p(B(.08,.9,1.84),0x15161a,-1.38,.72,0);p(B(2.6,.55,.07),0x202126,-.3,.56,.9);p(B(2.6,.55,.07),0x202126,-.3,.56,-.9);p(B(2,.24,.36),0x1c1d22,-.25,.41,0);p(B(.42,.22,1.75),tom,.62,.9,0);p(B(.5,.05,1.75),0x2a2c33,.58,1.02,0);p(B(.12,.12,.5),0x14151a,.46,1.08,-.38);
   for(const z of[-.5,-.27]){p(new T.CircleGeometry(.075,20),0x050507,.395,1.08,z,0,-Math.PI/2);p(new T.TorusGeometry(.075,.008,6,20),0xd0d4da,.39,1.08,z,0,Math.PI/2);for(let i=0;i<9;i++){const a=-2.2+i*.55;p(B(.004,.016,.005),0xffffff,.386,1.08+Math.cos(a)*.058,z+Math.sin(a)*.058,a)}ag.push(p(B(.005,.065,.008).translate(0,.028,0),0xff3322,.382,1.08,z))}
   for(const z of[-.76,-.1,.18,.76]){p(B(.02,.085,.17),0x08080a,.405,.95,z);for(let i=0;i<3;i++)p(B(.012,.008,.16),0x8d939c,.392,.92+i*.028,z);p(B(.02,.025,.014),0xd0d4da,.383,.95,z)}
   p(B(.02,.13,.24),0x101014,.4,.95,.04);p(B(.006,.1,.21),0x2a6cff,.388,.95,.04);for(let i=0;i<3;i++)p(C(.022,.03),0xb9c0c8,.39,.84,-.03+i*.07,0,0,Math.PI/2);p(B(.02,.02,.025),0xff3322,.39,.84,.22);

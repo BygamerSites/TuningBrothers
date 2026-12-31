@@ -7,12 +7,31 @@ R.setPixelRatio=v=>{base=v;poeRes(v*escala)};
 
 const box=document.createElement('div');
 box.style.cssText='position:fixed;right:8px;bottom:8px;z-index:9;background:#000c;color:#fff;font:13px sans-serif;padding:8px;border-radius:8px';
-box.innerHTML='<button>⚙ Gráficos</button><div hidden><p>Resolução <b></b><br><input type="range" min="20" max="100" step="5"></p><p>Largada<br><select><option value="derrapando">Chega derrapando</option><option value="lancada">Já acelerando</option><option value="simples">Sem cutscene</option></select></p></div>';
+box.innerHTML='<button>⚙ Gráficos</button><div hidden><p>Resolução <b></b><br><input type="range" min="20" max="100" step="5"></p><p>Largada<br><select><option value="derrapando">Chega derrapando</option><option value="lancada">Já acelerando</option><option value="simples">Sem cutscene</option></select></p><p><button type="button" class="btResetHist" style="opacity:.55;font-size:11px">Reiniciar modo história</button></p></div>';
 document.body.appendChild(box);
 const [bt,pn]=box.children,sl=box.querySelector('input'),sel=box.querySelector('select'),rot=box.querySelector('b');
 bt.onclick=()=>{pn.hidden=!pn.hidden;bt.blur()};sl.value=escala*100;sel.value=saida;rot.textContent=sl.value+'%';
 sl.oninput=()=>{escala=sl.value/100;rot.textContent=sl.value+'%';localStorage.setItem('pixel',sl.value);aplica()};
 sel.onchange=()=>{saida=sel.value;localStorage.setItem('saida',saida);sel.blur()};
+// botão escondido nos gráficos: reinicia o modo história (pergunta antes, com confirmação)
+const btReset=box.querySelector('.btResetHist');
+btReset.onclick=()=>{
+ btReset.blur();
+ const ov=document.createElement('div');
+ ov.style.cssText='position:fixed;inset:0;z-index:99;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px';
+ ov.innerHTML='<div style="background:#12102a;color:#fff;font:15px sans-serif;padding:18px;border-radius:10px;border:2px solid #ff2e88;max-width:420px;text-align:center">'
+  +'<p style="margin:0 0 8px;font-size:18px;font-weight:bold">Reiniciar o modo história?</p>'
+  +'<p style="margin:0 0 14px">Tem certeza? Isso apaga todo o progresso da história (fases, dinheiro e carros, principal e dev) e você volta do zero, na Fase 0 em Daytona. Não tem volta.</p>'
+  +'<div style="display:flex;gap:10px;justify-content:center"><button type="button" class="sim" style="background:#c22b2b;color:#fff;border:0;padding:10px 16px;border-radius:8px;font:bold 15px sans-serif;cursor:pointer">Sim, reiniciar</button>'
+  +'<button type="button" class="nao" style="background:#2a2750;color:#fff;border:0;padding:10px 16px;border-radius:8px;font:bold 15px sans-serif;cursor:pointer">Cancelar</button></div></div>';
+ document.body.appendChild(ov);
+ const fecha=()=>ov.remove();
+ ov.querySelector('.nao').onclick=fecha;
+ ov.onclick=e=>{if(e.target===ov)fecha()};
+ ov.querySelector('.sim').onclick=()=>{
+  try{localStorage.removeItem('historia2');localStorage.removeItem('historiaDev')}catch(_){}
+  location.reload()};
+};
 aplica();
 
 // realista: o que passa pelas bordas fica desfocado, o centro continua nítido
