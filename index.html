@@ -442,8 +442,9 @@ function monta(n){montado=n+'-'+(S.var||0);cena.traverse(m=>{m.geometry?.dispose
     if(n<4&&i%90===30&&s>0&&livre(18)&&!(n===0&&s<0))for(let k=0;k<4;k++){const[a,b]=at(8+k*2.2);if(noPit(a,b,n,hw))break;poe('muro',a,(k+1)*.55,b,7,(k+1)*1.1,2.2,0x8a8d94,giro);for(let m=-2;m<3;m++)gente(a+(b0.x-a0.x)/l*m*1.3,(k+1)*1.1,b+(b0.z-a0.z)/l*m*1.3)}
     if(i%24===0&&!tunel){const[a,b]=at(3.6);poe('muro',a,2,b,.15,4,.15,0xdddddd);poe('muro',a,3.6,b,1.4,.8,.08,um([0xd03a2f,0x1268e8,0xf6c514,0x3ecb1e]),giro)}
     if(n===3&&i%4===0){const[a,b]=at(9+rnd()*30);if(livre(9)){if(rnd()<.7)arvore(a,b);else poe('copa',a,.6,b,2+rnd()*2,1.6,2,0x77726a)}}
-    if(n===0){if(i%80<24&&s<0&&livre(14))for(let k=0;k<5;k++){const[a,b]=at(6+k*2.2);poe('muro',a,(k+1)*.6,b,4.3,(k+1)*1.2,2.2,0x8a8d94,giro);for(let m=-1;m<2;m++)gente(a+(b0.x-a0.x)/l*m*1.3,(k+1)*1.2,b+(b0.z-a0.z)/l*m*1.3)}}
-    else if(n===1){for(let m=-1;m<2;m++)for(let k=0;k<3;k++)poe('pneu',x+(b0.x-a0.x)/l*m*1.35,.22+k*.44,z+(b0.z-a0.z)/l*m*1.35,1.3,.4,1.3,k===1?(i%8<4?0xd03a2f:0xeeeeee):0x17171a);
+    if(n===0)parede(x,z,-nx*s,-nz*s,()=>{poe('muro',x,.55,z,4.4,1.1,.6,0xc9c9c4,giro);poe('muro',x,1.17,z,4.4,.16,.7,i%8<4?0xd8262c:0xf2f2f2,giro)});
+    if(n===0){parede(x,z,-nx*s,-nz*s,()=>poe('muro',x,.6,z,4.4,1.2,.6,0xd9d9d6,giro));if(i%80<24&&s<0&&livre(14))for(let k=0;k<5;k++){const[a,b]=at(6+k*2.2);poe('muro',a,(k+1)*.6,b,4.3,(k+1)*1.2,2.2,0x8a8d94,giro);for(let m=-1;m<2;m++)gente(a+(b0.x-a0.x)/l*m*1.3,(k+1)*1.2,b+(b0.z-a0.z)/l*m*1.3)}}
+    else if(n===1){parede(x,z,-nx*s,-nz*s,()=>{for(let m=-1;m<2;m++)for(let k=0;k<3;k++)poe('pneu',x+(b0.x-a0.x)/l*m*1.35,.22+k*.44,z+(b0.z-a0.z)/l*m*1.35,1.3,.4,1.3,k===1?(i%8<4?0xd03a2f:0xeeeeee):0x17171a);});
      if(i%14===0&&livre(10)){const[a,b]=at(10);arvore(a,b)}}
     else if(n===2){const[a,b]=at(4+rnd()*3);for(let m=0;m<2;m++){const[c,d]=at(2+rnd()*14);if(livre(2))poe('copa',c,.3,d,1.2,.8,1.2,um(verdes))}if(livre(4))arvore(a,b);if(livre(11)){const[c,d]=at(10+rnd()*8);arvore(c,d)}
      const[r,t]=at(2.6);if(i%34===0)poe('copa',r,y(r,t,.4),t,1.1,.9,1.1,0x77726a);
@@ -472,7 +473,7 @@ function monta(n){montado=n+'-'+(S.var||0);cena.traverse(m=>{m.geometry?.dispose
   const fita=(d1,y1,d2,y2,cor,mat={})=>{const v=[],c=[],k=new T.Color();for(const s of[-1,1])for(let i=0;i<N-(ab?1:0);i++){const q=[i,(i+1)%N].map(j=>{const a=P[(j+N-1)%N],b=P[(j+1)%N],l=Math.hypot(b.x-a.x,b.z-a.z),nx=-(b.z-a.z)/l*s,nz=(b.x-a.x)/l*s;return[[d1,y1],[d2,y2]].map(([d,y])=>{const x=P[j].x+nx*d,z=P[j].z+nz*d;return[x,chao(x,z)+y,z]})});
      const[x,,z]=q[0][0];if(noPit(x,z,n,hw)||atalho(x,z,7)||P.some((p,j)=>j%3===0&&Math.hypot(p.x-x,p.z-z)<d1-.8))continue;k.set(cor(i));for(const p of[q[0][0],q[1][0],q[0][1],q[0][1],q[1][0],q[1][1]]){v.push(...p);c.push(k.r,k.g,k.b)}}
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();obj(g,lam(0xffffff,Object.assign({vertexColors:true,side:T.DoubleSide},mat)),0,0,0,cena)};
-  const zeb=()=>0xf2f2f2; // borda branca, sem vermelho
+  const zeb=n<2?i=>i%8<4?0xd8262c:0xf2f2f2:()=>0xf2f2f2;
   if(n!==2){fita(hw-1,.14,hw+.1,.16,zeb);}
   if(0){fita(hw+1.5,0,hw+1.5,1.3,i=>i%40<20?0xd9d9d6:0x1d5fc4);fita(hw+1.5,1.3,hw+2.1,1.3,zeb);fita(hw+2,1.3,hw+2,4.2,()=>0xbfc6cf,{transparent:true,opacity:.22,depthWrite:false});fita(hw+2,4.1,hw+2,4.3,()=>0x777f88)}
   if(0)fita(hw+2.7,0,hw+2.7,1.6,i=>i%30<15?0x1d7a44:0xf2f2f2);
