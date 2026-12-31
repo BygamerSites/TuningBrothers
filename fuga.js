@@ -92,24 +92,33 @@ function carroJogo(marca,cor){const a={m:S.marca,k:S.cor.lataria,d:S.dec,f:S.f1,
  montar();const g=carro;sc.remove(g);S.marca=a.m;S.cor.lataria=a.k;S.f1=a.f;if(a.d)S.dec=a.d;carro=a.c;return g}
 function boneco(pai,roupa,x,z,tipo){const olhos=[],sob=[],capa=tipo==='piloto'?cores().c:0xf2f2f2;if(tipo==='piloto')roupa=cores().m;const p=new T.Group();p.position.set(x,0,z);pai.add(p);
  const peca=(g,geo,c,X,Y,Z)=>{const m=new T.Mesh(geo,lam(c));m.position.set(X,Y,Z);g.add(m);return m},cil=(a,b,h)=>new T.CylinderGeometry(a,b,h,12),bola=r=>new T.SphereGeometry(r,16,12),domo=(r,a)=>new T.SphereGeometry(r,18,10,0,PI*2,0,a),grupo=(g,X,Y,Z)=>{const q=new T.Group();q.position.set(X,Y,Z);g.add(q);return q},pele=0xf1c49b,pol=tipo==='policia',calca=pol?0x10182c:tipo?roupa:0x222233;
+ const pescoco=grupo(p,0,1.95,0);
  p.joelhos=[];p.cotovelos=[];
  p.pernas=[-.19,.19].map(l=>{const q=grupo(p,0,.85,l);peca(q,cil(.15,.12,.45),calca,0,-.2,0);const j=grupo(q,0,-.42,0);p.joelhos.push(j);peca(j,bola(.12),calca,0,0,0);peca(j,cil(.12,.1,.4),calca,0,-.19,0);caixa(j,.38,.17,.22,0x111111,.07,-.36,0);return q});
  peca(p,cil(.34,.26,.85),roupa,0,1.27,0).scale.x=.7;peca(p,bola(.34),roupa,0,1.68,0).scale.set(.7,.5,1);peca(p,cil(.11,.12,.14),pele,0,1.87,0);
- peca(p,bola(.27),pele,0,2.1,0);peca(p,bola(.045),pele,.27,2.07,0);for(const l of[-.1,.1]){olhos.push(peca(p,bola(.035),0x111111,.25,2.13,l));sob.push(caixa(p,.03,.03,.11,0x3a2418,.27,2.19,l))}const boca=caixa(p,.03,.03,.12,0x7a2a22,.26,1.98,0);
- p.rosto=e=>{const s=e==='susto',d=e==='dor';olhos.forEach(o=>o.scale.set(1,s?1.8:d?.25:1,s?1.8:1));sob.forEach((b,i)=>{b.position.y=s?2.25:2.19;b.rotation.x=d?(i?.5:-.5):0});boca.scale.set(1,s?3.5:d?2.5:1,s?.7:1)};
+ peca(pescoco,bola(.27),pele,0,.15,0);peca(pescoco,bola(.045),pele,.27,.12,0);for(const l of[-.1,.1]){olhos.push(peca(pescoco,bola(.035),0x111111,.25,.18,l));sob.push(caixa(pescoco,.03,.03,.11,0x3a2418,.27,.24,l))}const boca=caixa(pescoco,.03,.03,.12,0x7a2a22,.26,.03,0);
+ p.cabeca=pescoco;
+ p.rosto=e=>{const s=e==='susto',d=e==='dor';olhos.forEach(o=>o.scale.set(1,s?1.8:d?.25:1,s?1.8:1));sob.forEach((b,i)=>{b.position.y=s?.3:.24;b.rotation.x=d?(i?.5:-.5):0});boca.scale.set(1,s?3.5:d?2.5:1,s?.7:1)};
+ // vida continua: respiração, balanço de peso e cabeça olhando pros lados (nada de pose de zumbi)
+ p.vivo=(tt,fase=0,extra=0)=>{const r=Math.sin(tt*1.9+fase),respira=Math.sin(tt*2.3+fase);
+  p.position.y+=respira*.012+extra;
+  p.bracos.forEach((b,i)=>{b.rotation.x+=Math.sin(tt*1.7+fase+i*2.1)*.055});
+  p.cotovelos.forEach((c,i)=>{c.rotation.z+=Math.sin(tt*2.1+fase+i*1.7)*.06});
+  p.joelhos.forEach((j,i)=>{j.rotation.z+=Math.max(0,Math.sin(tt*1.9+fase+i*3.1))*.05});
+  if(p.cabeca){p.cabeca.rotation.y+=Math.sin(tt*.9+fase)*.34;p.cabeca.rotation.z+=Math.sin(tt*1.3+fase*1.7)*.05;p.cabeca.position.y=1.95+respira*.012}};
  p.bracos=[-1,1].map(l=>{const b=grupo(p,0,1.62,l*.43);peca(b,bola(.13),roupa,0,0,0);peca(b,cil(.11,.09,.4),roupa,0,-.18,0);const c=grupo(b,0,-.38,0);p.cotovelos.push(c);peca(c,cil(.09,.07,.34),roupa,0,-.16,0);peca(c,bola(.1),pele,0,-.37,0);return b});
  if(tipo){caixa(p,.5,.1,.56,0x0b0b0d,0,.9,0);caixa(p,.04,.12,.14,0xd9b23a,.26,.9,0)}
  if(pol){caixa(p,.03,.5,.09,0x05070f,.245,1.45,0);caixa(p,.04,.15,.13,0xf6c514,.245,1.55,-.17);caixa(p,.05,.06,.06,0xfff1a8,.26,1.55,-.17);
   for(const l of[-.34,.34])caixa(p,.24,.06,.16,0x2c3a66,0,1.82,l);caixa(p,.2,.34,.12,0x0b0b0d,0,.74,.34);
-  peca(p,cil(.3,.28,.17),0x10182c,0,2.33,0);peca(p,cil(.33,.33,.05),0x1b274a,0,2.43,0);caixa(p,.22,.04,.36,0x050505,.33,2.26,0);caixa(p,.04,.1,.11,0xf6c514,.3,2.34,0)}
+  peca(pescoco,cil(.3,.28,.17),0x10182c,0,.38,0);peca(pescoco,cil(.33,.33,.05),0x1b274a,0,.48,0);caixa(pescoco,.22,.04,.36,0x050505,.33,.31,0);caixa(pescoco,.04,.1,.11,0xf6c514,.3,.39,0)}
  else if(tipo){ // capacete fechado: casco inteiro, viseira escura na frente e queixeira
-  const casco=new T.Mesh(new T.SphereGeometry(.34,22,18),new T.MeshPhongMaterial({color:capa,shininess:85,specular:0x555555}));casco.scale.set(1.08,1.02,.96);casco.position.set(.02,2.1,0);p.add(casco);
-  const viseira=new T.Mesh(new T.CylinderGeometry(.35,.35,.14,22,1,true,PI/2-.78,1.56),new T.MeshPhongMaterial({color:0x0a1420,shininess:170,specular:0xaaaaaa,side:T.DoubleSide,transparent:true,opacity:.95}));viseira.scale.set(1.08,1,.96);viseira.position.set(.02,2.15,0);p.add(viseira);
-  const queixeira=new T.Mesh(new T.CylinderGeometry(.345,.33,.17,22,1,true,PI/2-.72,1.44),new T.MeshPhongMaterial({color:capa,shininess:85,specular:0x555555,side:T.DoubleSide}));queixeira.scale.set(1.08,1,.96);queixeira.position.set(.02,1.94,0);p.add(queixeira);
-  caixa(p,.4,.035,.09,0xffffff,.02,2.44,0);
-  for(const l of[-.31,.31]){const fone=peca(p,cil(.09,.09,.05),0x11131a,.02,2.08,l);fone.rotation.x=PI/2}
+  const casco=new T.Mesh(new T.SphereGeometry(.34,22,18),new T.MeshPhongMaterial({color:capa,shininess:85,specular:0x555555}));casco.scale.set(1.08,1.02,.96);casco.position.set(.02,.15,0);pescoco.add(casco);
+  const viseira=new T.Mesh(new T.CylinderGeometry(.35,.35,.14,22,1,true,PI/2-.78,1.56),new T.MeshPhongMaterial({color:0x0a1420,shininess:170,specular:0xaaaaaa,side:T.DoubleSide,transparent:true,opacity:.95}));viseira.scale.set(1.08,1,.96);viseira.position.set(.02,.2,0);pescoco.add(viseira);
+  const queixeira=new T.Mesh(new T.CylinderGeometry(.345,.33,.17,22,1,true,PI/2-.72,1.44),new T.MeshPhongMaterial({color:capa,shininess:85,specular:0x555555,side:T.DoubleSide}));queixeira.scale.set(1.08,1,.96);queixeira.position.set(.02,-.01,0);pescoco.add(queixeira);
+  caixa(pescoco,.4,.035,.09,0xffffff,.02,.49,0);
+  for(const l of[-.31,.31]){const fone=peca(pescoco,cil(.09,.09,.05),0x11131a,.02,.13,l);fone.rotation.x=PI/2}
   for(const l of[-.18,.18])caixa(p,.02,.75,.06,0xf2f2f2,.24,1.35,l)}
- else{peca(p,domo(.29,PI/2),roupa,0,2.15,0);caixa(p,.24,.04,.32,roupa,.3,2.17,0)}
+ else{peca(pescoco,domo(.29,PI/2),roupa,0,.2,0);caixa(pescoco,.24,.04,.32,roupa,.3,.22,0)}
  return p}
 // piso com textura: granulado no realista, blocos chapados no cartoon
 function piso(cor){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle=cor;g.fillRect(0,0,64,64);
@@ -402,6 +411,10 @@ function captura(fim){preparaTrilha();const w=mundo(true);w.userData.real=1;cons
   // os outros dois correm das viaturas e cercam apontando
   [g1,g2].forEach((g,i)=>{const k=um((t-8.2-i*.3)/(2.6+i*.4)),s0=157-i*2,l0=i?7:-3,s1=i?174.5:169,l1=i?3.2:7.4;no(g,mix(s0,s1,k),mix(l0,l1,k)-(i?Math.sin(k*PI)*3.2:0),171.8-s1,5.2-l1);
    if(k>0&&k<1)corre(g,t*10+i*2,.9);else pose(g,[[.3,-.25],[-.3,-.1]],RETO);g.bracos.forEach((b,n)=>b.rotation.z=MIRA[n][0]);g.cotovelos.forEach((b,n)=>b.rotation.z=MIRA[n][1])});
+  guardas.forEach((g,i)=>g.vivo(t,i*1.7));
+  [g1,g2].forEach((g,i)=>{if(t>10.8){g.bracos.forEach((b,n)=>b.rotation.x+=Math.sin(t*1.6+i*2+n)*.07);g.cabeca.rotation.y+=Math.sin(t*1.1+i*2.4)*.18}});
+  if(g0&&t>10.6&&t<13.6){g0.cabeca.rotation.x+=Math.max(0,Math.sin(t*3.4))*.14}
+  nos.vivo(t,4.2);
   if(soco.visible){const p=via(173.4,6);soco.position.set(p.x,(p.y||0)+2,p.z);soco.scale.setScalar(.5+(t-9.62)*3)}
   if(t>9.55&&t<9.95){window.lento=Math.min(window.lento||1,.35);}
   let p,alvo=e,txt;const olha=(s,l,y,S,L,Y)=>{p=via(s,l);c.position.set(p.x,(p.y||0)+y,p.z);const a=via(S,L);alvo={x:a.x,y:(a.y||0)+Y-1,z:a.z}};
@@ -453,6 +466,10 @@ function delegacia(fim){const w=mundo(true);w.fog=new T.Fog(0x9aa3b5,55,160);w.u
  const nos=boneco(w,0,1.4,-.7,'piloto');nos.rotation.y=PI/2+.15;nos.rosto('dor');
  roda(6,(t,dt,c)=>{const k=ss(Math.min(1,t/5));c.position.set(7.5-4*k+Math.sin(t*1.3)*.12,3.1-1.1*k,7.5-4.2*k);c.lookAt(1.2,1.5,-2.2);
   pm.bracos[1].rotation.z=t>2?1.1+Math.sin(t*2.2)*.18:0;pm.rosto(t>3?'susto':'');if(t>3)nos.rosto('susto');
+  pm.vivo(t,0);escrivao.vivo(t,2.3);nos.vivo(t,4.6);
+  if(t>2){pm.bracos[1].rotation.x+=Math.sin(t*4.6)*.22;pm.bracos[0].rotation.z+=Math.sin(t*2.3)*.16;pm.cabeca.rotation.z+=Math.sin(t*4.6)*.07}
+  escrivao.bracos.forEach((b,i)=>{b.rotation.x+=Math.sin(t*7+i*2.4)*.16;b.rotation.z+=Math.cos(t*6+i*2)*.12});
+  escrivao.cabeca.rotation.x+=.22+Math.sin(t*1.8)*.05;
   return{w,rpm:0,mudo:true,txt:t<3?'Delegacia…':'“Quer o carro? Paga a fiança.”'}},()=>cobra(fim))}
 function cobra(fim){const H=window.HIST&&window.HISTORIA?.H,valor=H?Math.min(400,Math.max(0,H.d)):400,o=document.createElement('div');
  o.style.cssText='position:fixed;inset:0;z-index:9;background:#000e;color:#fff;font:18px sans-serif;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;text-align:center;padding:20px';
