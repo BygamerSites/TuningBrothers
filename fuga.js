@@ -255,20 +255,23 @@ function entrada(lancada,fim){preparaTrilha();const w=mundo(true);w.userData.rea
   return{w,txt,blur:passa&&t<8.6?6:0,rpm:!passa?(t>2.2?.25:0):t<8.2?.6+Math.sin(t*3)*.15:lancada?.75:Math.max(.2,.8-(t-8.2)*.25)}},fim)}
 
 // fuga antes da HQ final
-function fuga(fim){preparaTrilha();rival(transito[0],9);const w=mundo(true);w.userData.real=1;const eu=clona(carro),riv=clona(transito[0].g);enfeita(riv,9);w.add(eu,riv);w.carros=[eu,riv];const luz=faroisDe(eu);
+function fuga(fim,cap=9){preparaTrilha();if(window.HIST)rival(transito[0],cap);const w=mundo(true);w.userData.real=1;const eu=clona(carro),riv=clona(transito[0].g);enfeita(riv,cap);w.add(eu,riv);w.carros=[eu,riv];const luz=faroisDe(eu);
  const pol=[0,1,2,3,4].map(i=>{const g=clona(transito[1].g,i%2?0xf4f4f4:0x15171c);const a=caixa(g,.5,.2,.6,0,0,1.6,-.35,new T.MeshBasicMaterial({color:0xff2030})),b=caixa(g,.5,.2,.6,0,0,1.6,.35,new T.MeshBasicMaterial({color:0x2060ff}));w.add(g);w.carros.push(g);return{g,a,b,s:-12-i*7,l:[-3,3,0,-3,3][i],voo:0}});
  const obst=[[60,0,1],[105,-3,1],[140,3,1],[180,-3,1],[215,2,1],[290,-2,1]].map(([s,l,cam])=>{const g=new T.Group();if(cam){caixa(g,6,2.6,2.4,0xb9bcc4,-1,1.7,0);caixa(g,2,2.2,2.4,0xc0392b,3.2,1.4,0)}else{caixa(g,3.8,.8,1.9,0x3a7bd5,0,.7,0);caixa(g,2,.7,1.7,0x9fc4ee,-.3,1.4,0)}w.add(g);poe(g,s,l);return{s,l}});
  const PREGO=S1+105;for(let i=0;i<14;i++){const p=via(PREGO,-6+i*.45),c=new T.Mesh(new T.ConeGeometry(.15,.45,4),lam(0xd0d4da));c.position.set(p.x,p.y+.25,p.z);w.add(c)}
+ const BECO=506,fundo=pista.hw+9,um=v=>Math.max(0,Math.min(1,v));
+ for(const d of[-6,6]){const p=via(BECO+d,pista.hw+10);caixa(w,7,11,15,0x2a2438,p.x,p.y+5.5,p.z,new T.MeshLambertMaterial({color:0x5a4a55,map:janelas,emissiveMap:luzes,emissive:0x806040})).rotation.y=p.a}
  const desvia=(s,base)=>{let l=base;for(const o of obst){const d=o.s-s;if(d>-8&&d<22){const k=Math.min(1,(22-d)/12,(d+8)/6);l+=((o.l>0?-3.5:3.5)-l)*k}}return l};
  window.musicaCorrida?.play?.()?.catch?.(()=>{});
- roda(21,(t,dt,c)=>{const se=t<16?t*29:464+(1-(1-Math.min(1,(t-16)/3))**2)*42,esc=t>=19;
-  const eL=esc?7:se>PREGO-30&&se<PREGO+20?3.5:desvia(se,2),eg=se>S1-8&&se<S1+ARCO+8?-.45:0;
-  const ep=poe(eu,se,t>17?Math.min(9,(t-17)*5):eL,t<16?eg:t>18?-1.2:0);
+ roda(24,(t,dt,c)=>{const se=t<16?t*29:464+(1-(1-um((t-16)/1.5))**2)*42,esc=t>=19.5,k=um((t-17.5)/1.8),entra=k*k*(3-2*k);
+  const eL=se>PREGO-30&&se<PREGO+20?3.5:desvia(se,2),eg=se>S1-8&&se<S1+ARCO+8?-.45:0;
+  const ep=poe(eu,se,eL+(fundo-eL)*entra,t<16?eg:-PI/2*um(k*2));
   let rs=se+9;const furou=rs>PREGO;if(furou)rs=PREGO+(1-Math.exp(-(t-(PREGO-9)/29)*1.6))*18;
   const rp=poe(riv,rs,furou?-3:desvia(rs,-2),furou?Math.min(5,(t-11.6)*4):eg);if(furou)riv.position.y-=.2;
   pol.forEach((p,i)=>{p.a.visible=(t*8+i|0)%2===0;p.b.visible=!p.a.visible;
    const bate=i===2?1:0,curva=i<2;
    if(p.voo){p.voo+=dt;const k=p.voo;if(k<2.2){p.g.position.addScaledVector(p.v,dt);p.g.position.y=Math.max((via(p.s).y||0)+.6,(via(p.s).y||0)+.14+k*9-k*k*6);p.g.rotation.x+=dt*7;p.g.rotation.z+=dt*4}return}
+   if(t>19.3&&i>2){p.s=455+(t-19.3)*34-(i-3)*11;poe(p.g,p.s,-1.5);return}
    let s=se-13-i*6;if(t>11.6&&i>1)s=Math.min(s,PREGO+4+i*3);
    if(t>15&&i>1)s=PREGO+4+i*3;
    p.s=s;poe(p.g,s,bate&&s>95?-3:desvia(s,p.l),eg);
@@ -276,14 +279,54 @@ function fuga(fim){preparaTrilha();rival(transito[0],9);const w=mundo(true);w.us
   let txt='Polícia! Foge!';
   if(se>S1-25&&se<S1+45&&t<11){const q=via(S1+27,-4);c.position.set(q.x,q.y+2.4,q.z);c.lookAt(pol[0].voo?pol[0].g.position:ep&&eu.position);txt='Curva fechada!'}
   else if(t>11.2&&t<15){const p=via(PREGO+34,7);c.position.set(p.x,p.y+3,p.z);c.lookAt(riv.position);txt=t<12.6?'Espinhos na pista!':'Pegaram o rival'}
-  else if(t>16){const p=via(se+9,esc?-1:0);c.position.set(p.x,p.y+2.4,p.z);c.lookAt(eu.position);txt=esc?'Escapamos.':'Entra no beco!'}
+  else if(t>16){let p,alvo=eu.position;
+   if(t<19.3){p=via(BECO+13,-4);c.position.set(p.x,p.y+2.4,p.z);txt='Entra no beco!'}
+   else if(t<22){p=via(BECO+1.5,fundo+6);c.position.set(p.x,p.y+1.9,p.z);alvo=via(BECO,0);txt='Apaga os faróis…'}
+   else{p=via(BECO-9,-5);c.position.set(p.x,p.y+2.8,p.z);txt='Escapamos.'}
+   c.lookAt(alvo.x,(alvo.y||0)+.9,alvo.z)}
   else{const p=via(se-9,eL*.5+Math.sin(t*.7)*3);c.position.set(p.x+(Math.random()-.5)*.08,p.y+3.4,p.z);c.lookAt(ep.x,ep.y+1,ep.z)}
-  luz.visible=t<19.6;if(esc){w.fog.near=8;w.fog.far=45}
+  luz.visible=t<19.3;if(esc){w.fog.near=8;w.fog.far=45}
   return{w,txt,blur:t<16&&!(t>11.2&&t<15)?5:0,rpm:esc?.1:.65+Math.sin(t*2.3)*.2}},fim)}
 
-const hq0=window.tocarHQ;if(hq0)window.tocarHQ=(k,depois)=>{if(k!==10)return hq0(k,depois);fuga(()=>hq0(k,depois))};
+// perseguição e captura: bloqueio na rua, cerco e mãos para o alto
+function captura(fim){preparaTrilha();const w=mundo(true);w.userData.real=1;const eu=clona(carro);w.add(eu);w.carros=[eu];faroisDe(eu);
+ const viatura=i=>{const g=clona(transito[1].g,i%2?0xf4f4f4:0x15171c);const luzes2=[0xff2030,0x2060ff].map((c,k)=>caixa(g,.5,.2,.6,0,0,1.6,k?.35:-.35,new T.MeshBasicMaterial({color:c})));w.add(g);w.carros.push(g);return{g,luzes2}};
+ const atras=[0,1,2].map(viatura),bloqueio=[3,4].map(viatura);
+ const nos=boneco(w,0x2b3a55,0,0),guardas=[0,1,2].map(()=>boneco(w,0x16233f,0,0));
+ const no=(o,s,l)=>{const p=via(s,l);o.position.set(p.x,p.y,p.z);o.rotation.y=p.a;return p};
+ let sirene=null;
+ roda(13,(t,dt,c)=>{const u=Math.max(0,Math.min(2,t-5)),se=t<5?t*28:140+28*u-7*u*u,par=u/2;
+  const e=poe(eu,se,Math.sin(t*1.4)*2*(1-par),par*.9);
+  atras.forEach((p,i)=>poe(p.g,se-11-i*5*(1-par)-(i===2?3*par:0),[-3,3,0][i]*(1+par*.3),[-.5,.5,0][i]*par));
+  bloqueio.forEach((p,i)=>poe(p.g,178,i?2.8:-2.8,PI/2));
+  [...atras,...bloqueio].forEach((p,i)=>p.luzes2.forEach((l,k)=>l.visible=((t*7+i|0)+k)%2===0));
+  const desce=t>7.6,anda=Math.max(0,Math.min(1,(t-8.2)/2.2));
+  nos.visible=desce;no(nos,se,4);nos.bracos.forEach(b=>b.rotation.x=PI*Math.min(1,Math.max(0,(t-8)*1.5)));
+  guardas.forEach((g,i)=>{g.visible=desce;no(g,se-9+anda*(6+i*1.5),[-3,4.5,6][i]+anda*[3,1,-.5][i]);g.bracos.forEach(b=>b.rotation.x=-1.4)});
+  let p,alvo=e,txt;
+  if(t<2.5){p=via(se+9,-3);c.position.set(p.x,p.y+.7,p.z);txt='Perdemos… polícia!'}
+  else if(t<5){p=via(se-27,1);c.position.set(p.x,p.y+3,p.z);txt='Foge!'}
+  else if(t<7.6){p=via(164,-10);c.position.set(p.x,p.y+2,p.z);alvo=via(172,0);txt='Bloqueio!'}
+  else if(t<10.3){p=via(se+4,7);c.position.set(p.x,p.y+1.3,p.z);alvo=via(se,3);txt='Mãos para o alto!'}
+  else{p=via(se+14,9);c.position.set(p.x,p.y+6+(t-10.3),p.z);txt='Fomos pegos.'}
+  c.lookAt(alvo.x,(alvo.y||0)+1,alvo.z);
+  return{w,txt,blur:t<6?5:0,canta:t>5&&t<6.8,rpm:t<5?.8:t<7?.4:.05}},()=>{try{sirene?.stop()}catch(x){}fim()});
+ if(AC&&![...menuP.querySelectorAll('button')].some(b=>b.textContent==='Som: desligado')){sirene=AC.createOscillator();const g=AC.createGain(),n=AC.currentTime;g.gain.value=.05;
+  for(let i=0;i<20;i++)sirene.frequency.setValueAtTime(i%2?960:700,n+i*.6);sirene.connect(g);g.connect(AC.destination);sirene.start();sirene.stop(n+11)}}
 
-const larga2=larga;larga=function(){
+const CHANCE=.3;let jaFugiu=false;
+const final0=telaFinal;telaFinal=function(ok,msg){
+ if(window.ON||atual===4||ativo)return final0(ok,msg);
+ if(!ok){pausado=true;return captura(()=>final0(ok,msg))} // perdeu: sempre é pego
+ if(Math.random()>=CHANCE)return final0(ok,msg);
+ jaFugiu=true;pausado=true;fuga(()=>final0(ok,msg),window.HIST?Math.min(9,window.HIST.f||0):9)};
+const hq0=window.tocarHQ;if(hq0)window.tocarHQ=(k,depois)=>{// fim da corrida 4 (vencida) e antes da HQ final
+ // derrota na pista não tem HQ
+ if(dirigindo&&telaFim.textContent.includes('Perdeu'))return depois();
+ const fimDa4=!jaFugiu&&k===4&&dirigindo&&telaFim.textContent.includes('Venceu');
+ if(!fimDa4&&k!==10)return hq0(k,depois);fuga(()=>hq0(k,depois),k-1)};
+
+const larga2=larga;larga=function(){jaFugiu=false;
  transito.forEach(q=>{if(q.extra){q.g.remove(q.extra);q.extra=null}});
  larga2();if(atual===4)return;
  const hist=window.HIST&&!window.ON,cap=hist?Math.min(9,window.HIST.f||0):0,tipo=window.tipoSaida();
@@ -295,8 +338,4 @@ const larga2=larga;larga=function(){
 // na história só o rival corre
 const trafego2=trafego;trafego=function(dt){trafego2(dt);if(window.HIST&&!window.ON&&atual!==4)transito.forEach((q,k)=>{if(k){q.g.visible=false;q.prog=-1e9;q.v=q.atual=0}})};
 
-// atalho no botão de gráficos para testar as cenas sem terminar a história
-const b=document.createElement('button');b.textContent='Testar fuga';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:6';
-b.onclick=()=>{b.blur();if(!ativo)fuga(()=>{pausado=false})};document.body.appendChild(b);
-setInterval(()=>b.style.display=dirigindo&&!ativo?'block':'none',400);
 })();
