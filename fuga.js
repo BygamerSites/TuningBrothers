@@ -463,17 +463,21 @@ function cobra(fim){const H=window.HIST&&window.HISTORIA?.H,valor=H?Math.min(400
 window.delegacia=delegacia;
 
 const CHANCE=.3;let jaFugiu=false;
+// a cena de fuga so existe no fim da fase 1 e da fase 4; nas outras, vai direto pra HQ/resultado
+const faseAtual=()=>{const H=window.HISTORIA?.H;if(H&&typeof H.f==='number')return Math.min(9,H.f)+1;return null};
 const base=telaFinal,final0=(ok,msg)=>{base(ok,msg);if(ok)return;const h=telaFim.querySelector('h1');window.somToca?.('perdeu',1);
  h?.animate([{transform:'scale(5) rotate(-12deg)',opacity:0},{transform:'scale(.85)',opacity:1,offset:.45},{transform:'translateX(-14px)',offset:.6},{transform:'translateX(12px)',offset:.72},{transform:'translateX(-6px)',offset:.85},{transform:'none'}],{duration:800,easing:'ease-out'});if(h){h.style.color='#ff3b30';h.style.textShadow='0 0 24px #000'}};telaFinal=function(ok,msg){
  if(window.ON||atual===4||ativo)return final0(ok,msg);
  if(!ok){pausado=true;return captura(()=>delegacia(()=>final0(ok,msg)))} // perdeu: sempre é pego
+ const fase=faseAtual();if(fase!==1&&fase!==4)return final0(ok,msg);
  if(Math.random()>=CHANCE)return final0(ok,msg);
  jaFugiu=true;pausado=true;fuga(()=>final0(ok,msg),window.HIST?Math.min(9,window.HIST.f||0):9)};
-const hq0=window.tocarHQ;if(hq0)window.tocarHQ=(k,depois)=>{// fim da corrida 4 (vencida) e antes da HQ final
+const hq0=window.tocarHQ;if(hq0)window.tocarHQ=(k,depois)=>{// fuga so no fim da fase 1 e da fase 4 (vencidas); as outras fases vao direto pra HQ
  // derrota na pista não tem HQ
  if(dirigindo&&telaFim.textContent.includes('Perdeu'))return depois();
- const fimDa4=!jaFugiu&&k===4&&dirigindo&&telaFim.textContent.includes('Venceu');
- if(!fimDa4&&k!==10)return hq0(k,depois);fuga(()=>hq0(k,depois),k-1)};
+ const venceu=dirigindo&&telaFim.textContent.includes('Venceu');
+ const fimDaFase=!jaFugiu&&venceu&&(k===1||k===4); // fim da fase 1 ou da fase 4 (k = numero da fase)
+ if(!fimDaFase&&k!==10)return hq0(k,depois);fuga(()=>hq0(k,depois),k-1)};
 
 const larga2=larga;larga=function(){jaFugiu=false;
  transito.forEach(q=>{if(q.extra){q.g.remove(q.extra);q.extra=null}});
