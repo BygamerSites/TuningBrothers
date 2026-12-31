@@ -895,7 +895,7 @@ const nomeCarro=k=>{const[m,n]=k.split(',');return marcas[m][0]+' '+(+n+1)};
 const preco=(m,n)=>Math.round([160,180,200,300,330,290,310,300,370][m]*(1+.17*n)*(n+1)*(n+2)*4/100)*100+m*100;
 function novoCarro(m,n){const c=JSON.parse(JSON.stringify(livre));Object.assign(c,{marca:m,nivel:n,motor:0,motores:[0],up:{turbo:0,pneu:0,susp:0},roda:1,capo:1,teto:1,aero:0,saia:1,kit:0,diant:1,tras:1,ade:0,alt:0,tam:1,larg:1,noite:false,var:0});delete c.dec;
  for(const k of['lataria','capo','teto','dianteira','traseira','retrovisor'])c.cor[k]={a:'#b9bfcc',b:'#00e5ff',g:false,d:'x'};for(const k in c.neon)c.neon[k]=false;return c}
-function corre(cap){const back={pista:atual};at={i:cap,...back};tela(0);
+function corre(cap){if(H.apreendido&&window.delegacia)return window.delegacia(()=>{});window.HIST.chefe=cap!=null;const back={pista:atual};at={i:cap,...back};tela(0);
  S.var=cap==null?(S.mv||0):0;
  if(cap==null){atual=S.mp||0;S.noite=false;montado=''}else{const c=C[cap];atual=c[1];S.noite=!!c[6];monte_(cap);S.var=0}
  troca.style.display='none';modo(true);
@@ -1327,7 +1327,7 @@ setInterval(()=>{if(pitOn&&(pausado||!dirigindo||festa))somPit(false);else if(pi
 const NOMES_BOT=['Rafa','Bia Turbo','Duda','Marcão','Tonhão','Juninho','Léo Drift','Carol','Vitinho','Nanda','Cadu','Pedrão','Lari','Gui Nitro','Zé Pneu','Rodrigo','Manu','Thiagão','Sabrina','Felipe'];
 let nomesBot=[];
 function batiza(){const s=[...NOMES_BOT];nomesBot=transito.slice(0,5).map(()=>s.splice(Math.random()*s.length|0,1)[0])}
-window.botsPodio=()=>transito.slice(0,5).map((q,i)=>({nome:nomesBot[i],pr:q.prog,g:q.g})).sort((a,b)=>b.pr-a.pr);
+window.botsPodio=()=>transito.slice(0,5).map((q,i)=>({nome:nomesBot[i],pr:q.prog,g:q.g})).filter((_,i)=>!(window.HIST?.chefe&&i>0)).sort((a,b)=>b.pr-a.pr);
 const larga0=larga;larga=function(){larga0();tempo=-6;batiza()};
 const trafego0=trafego;trafego=function(dt){trafego0(dt);if(atual!==4)hud.textContent=avisoT>0&&tempo>0?aviso:''};
 const semaforo=document.createElement('div');semaforo.style.cssText='position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:4;display:none;gap:10px;padding:12px;background:#111d;border-radius:12px;pointer-events:none';
@@ -1341,7 +1341,7 @@ addEventListener('pointerdown',audio,true);addEventListener('keydown',audio,true
 function toca(f,dur){const mudo=[...menuP.querySelectorAll('button')].some(b=>b.textContent==='Som: desligado');if(!som_||mudo)return;const _ag=performance.now();if(window.__tocaT&&_ag-window.__tocaT<150)return;window.__tocaT=_ag;
  const o=som_.createOscillator(),g=som_.createGain(),t=som_.currentTime;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.3*(window.volFx??.7),t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(som_.destination);o.start();o.stop(t+dur)}
 function posicoes(){if(window.ON)return ON.painel();if(atual===3)return{topo:`${pontos|0} / 5000 pts`,linhas:[]};
- const l=[{nome:S.nome||'Você',pr:prog,eu:1},...transito.slice(0,5).map((q,i)=>({nome:nomesBot[i]||'Bot '+(i+1),pr:q.prog}))].sort((a,b)=>b.pr-a.pr);
+ const l=[{nome:S.nome||'Você',pr:prog,eu:1},...transito.slice(0,5).map((q,i)=>({nome:nomesBot[i]||'Bot '+(i+1),pr:q.prog,fora:window.HIST?.chefe&&i>0})).filter(j=>!j.fora)].sort((a,b)=>b.pr-a.pr);
  return{topo:`Volta ${Math.min(3,Math.max(1,1+Math.floor(prog/pista.N)))}/3`,linhas:l.map((j,i)=>({eu:j.eu,txt:`${i+1}º ${j.nome}`}))}}
 let antes_=0,quando=0;
 (function passo(t){requestAnimationFrame(passo);
@@ -1882,5 +1882,6 @@ R.render=(cen,c)=>{if(cen!==sc||c!==cam)return antes(cen,c);
 </script>
 <script src="efeitos.js"></script>
 <script src="fuga.js"></script>
+<script src="sons_fuga.js"></script>
 <script src="acabamento.js"></script>
 </body></html>
