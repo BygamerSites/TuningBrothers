@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏎️</text></svg>"><style>img:not([src]){display:none}img[src=""]{display:none}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Garagem Tuning 3D</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,800&display=swap" rel="stylesheet">
 <style>
@@ -357,11 +357,11 @@ function ui(){temaMapa();painel();$('info').hidden=sec!=='carro';const t=$('t'),
  for(const[k,n]of[['carro','Carro'],['mapa','Mapa'],['ini','Iniciar']])el('button',t,n,()=>{sec=k;ui();c.scrollTop=0},sec===k?'on':'');
  const opcao=(titulo,k,lista)=>{el('h3',c,titulo);const r=el('div',c,null,null,'r');for(const[v,n]of lista)el('button',r,n,()=>{S[k]=v;save();ui()},!!S[k]===v?'on':'')};
  if(sec==='mapa'){for(const[k,n]of[['pista','Pista'],['hora','Horário'],['quebra','Destruição']])el('button',s,n,()=>{op=k;ui()},op===k?'on':'');
-  if(op==='pista'){VARS.forEach((l,t)=>{el('h3',c,NOMES[t]+(t===3?' (ilegal, com nitro)':t>=4?' (com nitro)':' (oficial)'));l.forEach((nome,v)=>{const on=atual===t&&(S.var||0)===v,b=el('button',c,null,()=>{atual=t;S.pista=t;S.var=v;save();ui()},on?'on':'');b.style.cssText='display:block;width:100%;margin:0 0 8px;padding:4px';const im=el('img',b);im.src=foto(t,v);im.alt='';im.style.cssText='display:block;width:100%;border-radius:4px';el('span',b,nome+(on?' (escolhido)':''))})});return size()}
+  if(op==='pista'){VARS.forEach((l,t)=>{el('h3',c,NOMES[t]+(t===3?' (ilegal, com nitro)':t>=4?' (com nitro)':' (oficial)'));l.forEach((nome,v)=>{const on=atual===t&&(S.var||0)===v,b=el('button',c,null,()=>{atual=t;S.pista=t;S.var=v;save();ui()},on?'on':'');b.style.cssText='display:block;width:100%;margin:0 0 8px;padding:4px';const im=el('img',b);im.onerror=()=>{im.style.display='none'};im.src=foto(t,v);im.alt='';im.style.cssText='display:block;width:100%;border-radius:4px';el('span',b,nome+(on?' (escolhido)':''))})});return size()}
   if(op==='hora')opcao('Horário','noite',[[false,'Entardecer'],[true,'Noite']]);
   else{opcao('Destruição','quebra',[[false,'Normal'],[true,'Quebrar tudo']]);el('p',c,S.quebra?'Tudo pode ser destruído, até prédios, casas, traves e vigas. Precisa de velocidade.':'Prédios, casas, vigas, traves e arquibancadas ficam de pé. Vidraças, árvores, mesas, barracas, cercas e carros parados quebram.')}
   return size()}
- if(sec==='ini'){el('h3',c,'Pronto para rodar');el('p',c,NOMES[atual]+': '+VARS[atual][S.var||0]);const im=el('img',c);im.src=foto(atual,S.var||0);im.alt='';im.style.width='100%';el('p',c,marcas[S.marca][0]+' '+(S.nivel+1)+'. '+(S.noite?'Noite':'Entardecer')+', '+(S.quebra?'quebrando tudo.':'destruição normal.'));
+ if(sec==='ini'){el('h3',c,'Pronto para rodar');el('p',c,NOMES[atual]+': '+VARS[atual][S.var||0]);const im=el('img',c);im.onerror=()=>{im.style.display='none'};im.src=foto(atual,S.var||0);im.alt='';im.style.width='100%';el('p',c,marcas[S.marca][0]+' '+(S.nivel+1)+'. '+(S.noite?'Noite':'Entardecer')+', '+(S.quebra?'quebrando tudo.':'destruição normal.'));
   el('button',s,'Dirigir no mapa',()=>modo(true),'on');el('button',s,'Menu principal',()=>tela(2));el('h3',c,'Controles');el('p',c,'W A S D ou setas para dirigir, Espaço para drift, Shift para nitro, C para olhar para trás, Esc para pausar. Controle Xbox: RT acelera, LT ré, A freio de mão, B ou X nitro, Y ou RB olha para trás, Start pausa. Nos Cânions o drift fácil liga sozinho.');return size()}
  for(const a in abas)el('button',s,abas[a],()=>ir(a),aba===a?'on':'');
  el('button',s,girar?'Parar giro':'Girar',()=>{girar=!girar;ui()});
@@ -624,7 +624,7 @@ function foto(t,v){const k=t+'-'+v;if(fotos[k])return fotos[k];const va=S.var;S.
  const c=new T.PerspectiveCamera(55,16/9,1,1600);c.position.set(x+55,t===4?55:30,z+(t===4?90:45));c.lookAt(x-20,0,z-(t===4?0:15));R.render(sc,c);
  const q=document.createElement('canvas');q.width=320;q.height=180;const g=q.getContext('2d');g.drawImage(R.domElement,0,0,320,180);
  if(t!==4){g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();pista.P.forEach((p,i)=>g[i?'lineTo':'moveTo'](230+(p.x+280)*.11,8+(p.z+600)*.11));g.closePath();g.stroke()}
- R.setClearColor(0,0);mapa.visible=false;rua.visible=true;S.var=va;size();return fotos[k]=q.toDataURL('image/jpeg',.8)}
+ R.setClearColor(0,0);mapa.visible=false;rua.visible=true;S.var=va;size();try{return fotos[k]=q.toDataURL('image/jpeg',.8)}catch(e){return fotos[k]='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22><rect width=%22320%22 height=%22180%22 fill=%22%23242a44%22/><text x=%22160%22 y=%2295%22 fill=%22%23ffffff%22 font-size=%2220%22 text-anchor=%22middle%22>🏎️ Tuning Brothers</text></svg>'}}
 let pausado=false;
 const novo=(css,html,pai=$('d'))=>{const e=document.createElement('div');e.style.cssText=css;e.innerHTML=html;pai.appendChild(e);return e};
 const gP=novo('position:absolute;left:12px;top:12px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center','<div style="width:34px;height:34px;border-radius:50%;background:#17171a;border:6px solid #444;box-sizing:border-box;display:grid;place-items:center;font-size:13px"></div>');
@@ -936,7 +936,7 @@ const ui0=ui;ui=function(){if(!window.HIST)return ui0();
  for(const[k,n]of[['corridas','Corridas'],['carro','Carro'],['mapa','Mapa'],['chefao','Chefão']]){const b=el('button',T_,n,()=>{aba_=k;ui();c.scrollTop=0},aba_===k?'on':'');b.disabled=!H.at&&k!=='carro'}
  const limpa=()=>{s.innerHTML=u.innerHTML=c.innerHTML=''},bt=(p,n,fn,on,off)=>{const b=el('button',p,n,fn,on?'on':'');b.disabled=!!off;if(off)b.style.opacity=.45;return b},linha=()=>el('div',c,null,null,'r');
  if(aba_!=='carro'){limpa();
-  if(aba_==='corridas'){el('h3',c,'Corrida de grana');el('p',c,NOMES[S.mp||0]+': '+VARS[S.mp||0][S.mv||0]);const im=el('img',c);im.src=foto(S.mp||0,S.mv||0);im.alt='';im.style.width='100%';el('p',c,'Vitória: R$ '+(800+H.f*300)+'. Perdeu: R$ 150.');bt(s,'Correr',()=>corre(null),true)}
+  if(aba_==='corridas'){el('h3',c,'Corrida de grana');el('p',c,NOMES[S.mp||0]+': '+VARS[S.mp||0][S.mv||0]);const im=el('img',c);im.onerror=()=>{im.style.display='none'};im.src=foto(S.mp||0,S.mv||0);im.alt='';im.style.width='100%';el('p',c,'Vitória: R$ '+(800+H.f*300)+'. Perdeu: R$ 150.');bt(s,'Correr',()=>corre(null),true)}
   if(aba_==='mapa')[0,1,2,5].forEach(m=>{el('h3',c,NOMES[m]);VARS[m].forEach((n,v)=>bt(linha(),n,()=>{S.mp=m;S.mv=v;aba_='corridas';ui()},(S.mp||0)===m&&(S.mv||0)===v))});
   if(aba_==='chefao'){C.forEach((x,i)=>bt(u,i+1,()=>{sel=i;ui()},sel===i,i>H.f));const x=C[sel];el('h3',c,x[0]+(sel<H.f?' (vencido)':''));el('p',c,x[10]);el('p',c,sel<H.f?'Já vencido.':'Prêmio: R$ '+(1500+sel*1200));
    bt(s,'Correr',()=>corre(sel),true);if(window.tocarHQ)bt(s,'Ver HQ',()=>tocarHQ(sel+1,()=>{}))}
@@ -988,7 +988,7 @@ const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-
 const c=document.createElement('canvas');c.style.cssText='flex:1;min-height:0;width:100%';const barra=document.createElement('nav');o.append(c,barra);document.body.appendChild(o);
 const x=c.getContext('2d'),im=new Image(),som=new Audio();im.src='data:image/jpeg;base64,'+h.i;
 let n=0,ini=0,raf,espera,vivo=true,pausa=false;
-const toca=k=>{n=Math.max(0,k);clearTimeout(espera);if(n>=h.q.length)return fim();ini=performance.now();pausa=false;bp.textContent='Pausar';som.src='sons-novos/falas-hq/cap'+String(cap).padStart(2,'0')+'/q'+String(n).padStart(2,'0')+'.wav';som.play().catch(()=>{som.src='data:audio/mpeg;base64,'+h.q[n][4];som.play().catch(()=>{pausa=true;bp.textContent='Continuar'})})};
+const toca=k=>{n=Math.max(0,k);clearTimeout(espera);if(n>=h.q.length)return fim();ini=performance.now();pausa=false;bp.textContent='Pausar';if(navigator.onLine!==false){som.src='sons-novos/falas-hq/cap'+String(cap).padStart(2,'0')+'/q'+String(n).padStart(2,'0')+'.wav';som.play().catch(()=>{som.src='data:audio/mpeg;base64,'+h.q[n][4];som.play().catch(()=>{pausa=true;bp.textContent='Continuar'})})}else{som.src='data:audio/mpeg;base64,'+h.q[n][4];som.play().catch(()=>{pausa=true;bp.textContent='Continuar'})}};
 som.onended=()=>espera=setTimeout(()=>toca(n+1),500);
 const fim=()=>{if(!vivo)return;vivo=false;som.pause();clearTimeout(espera);cancelAnimationFrame(raf);o.remove();depois()};
 const bt=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;barra.appendChild(b);return b};
