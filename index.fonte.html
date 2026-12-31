@@ -850,8 +850,8 @@ try{Object.assign(H,JSON.parse(localStorage.getItem('historia2')))}catch(e){}
 let Hdev={f:0,d:0,at:null,carros:{},hq:0};
 try{Object.assign(Hdev,JSON.parse(localStorage.getItem('historiaDev')))}catch(e){}
 let noDev=false; // true só enquanto o modo dev está ativo
-const trocaSave=dev=>{const outro=dev?Hdev:H;H.f=outro.f;H.d=outro.d;H.at=outro.at;H.carros=outro.carros;H.hq=outro.hq;for(const k of['bmw','correu','perdeuBMW','hellcat'])H[k]=outro[k];H.inf=outro.inf};
-const devParaH=()=>{Hdev.f=H.f;Hdev.d=H.d;Hdev.at=H.at;Hdev.carros=H.carros;Hdev.hq=H.hq;for(const k of['bmw','correu','perdeuBMW','hellcat'])Hdev[k]=H[k]};
+const trocaSave=dev=>{const outro=dev?Hdev:H;H.f=outro.f;H.d=outro.d;H.at=outro.at;H.carros=outro.carros;H.hq=outro.hq;for(const k of['bmw','correu','perdeuBMW','hellcat','recuperouBMW'])H[k]=outro[k];H.inf=outro.inf};
+const devParaH=()=>{Hdev.f=H.f;Hdev.d=H.d;Hdev.at=H.at;Hdev.carros=H.carros;Hdev.hq=H.hq;for(const k of['bmw','correu','perdeuBMW','hellcat','recuperouBMW'])Hdev[k]=H[k]};
 const MP=[0,900,2000,3500,5500,8000,11000,15000,20000];
 // cada motor comprado sobe a máxima: do piso ao teto do nível do carro
 // qualidade do carro vem do preço (0 nos iniciais, 1 no mais caro); o mesmo motor rende mais num carro melhor
@@ -905,7 +905,7 @@ function novoCarro(m,n){const c=JSON.parse(JSON.stringify(livre));Object.assign(
  for(const k of['lataria','capo','teto','dianteira','traseira','retrovisor'])c.cor[k]={a:'#b9bfcc',b:'#00e5ff',g:false,d:'x'};for(const k in c.neon)c.neon[k]=false;return c}
 const pinta_=(c,ps,cor)=>{for(const k of ps)c.cor[k]={a:cor,b:'#00e5ff',g:false,d:'x'}};
 const adesivo=(d,y,w,h,r,a,b)=>({d,p:'ambos',x:50,y,w,h,r,a,b,inv:false,txt:''});
-function darBMW(){if(H.at||H.f||H.perdeuBMW)return;const c=novoCarro(3,0);
+function darBMW(force){if(!force&&(H.at||H.f||H.perdeuBMW))return;const c=novoCarro(3,0);
  pinta_(c,['lataria','traseira','retrovisor'],'#1457d9');pinta_(c,['capo','teto','dianteira'],'#c8ced8');
  c.dec={lista:[adesivo('Faixas',45,3.8,.8,-24,'#d4dae4','#8a93a6')],faixa:'',corFaixa:'#ffffff'};H.at='3,0';H.carros[H.at]=c;H.bmw=1;grava()}
 function perdeBMW(){if(!H.bmw||H.perdeuBMW||!H.correu||!window.cenaBMW)return;H.perdeuBMW=1;
@@ -947,7 +947,7 @@ const fim0=telaFinal;telaFinal=function(ok,msg){if(!at)return fim0(ok,msg);pausa
  // HQ do capítulo DEPOIS da corrida (nunca antes de iniciar): escondendo o resultado e tocando a sequência
  if(i!=null&&window.tocarHQ){telaFim.style.display='none';tocarHQ(i+1,()=>{const mostra=()=>{pausado=true;telaFim.style.display='flex'};
    if(!final_||!window.cenaHellcat)return mostra();
-   window.cenaHellcat(()=>{daHellcat();telaFim.querySelector('p').textContent='Você venceu! O Hellcat é seu.';mostra()})})}};
+   window.cenaHellcat(()=>{H.recuperouBMW=1;darBMW(true);telaFim.querySelector('p').textContent='Você venceu! A sua BMW voltou pra você.';mostra()})})}};
 // Ç pula a corrida (conta como vitória)
 addEventListener('keydown',e=>{if(dirigindo&&at&&!festa&&e.key.toLowerCase()==='ç'){menuP.style.display='none';telaFim.style.display='none';telaFinal(true,'Corrida pulada')}});
 

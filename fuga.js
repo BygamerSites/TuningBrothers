@@ -93,6 +93,10 @@ function chamas(g){const cores=[0xff2a00,0xff7a00,0xffd000];for(const z of[-1,1]
  const f=new T.Mesh(new T.ConeGeometry(.17-k*.03,len,6),new T.MeshBasicMaterial({color:cores[k]}));f.rotation.z=PI/2;f.scale.z=.2;
  f.position.set(1.35-i*.36-len/2,.62+k*.09,z*(1+k*.012));f.onBeforeRender=()=>{f.scale.y=1+Math.sin(performance.now()/70+i*2)*.18};g.add(f)}}
 function hellcat(){const g=carroJogo(8,'#111111');chefe(g,1,0x111111);chamas(g);return g}
+// a BMW do jogador: azul royal com prata no capô/teto/dianteira e faixa lateral (a mesma do começo da história)
+function bmwDoJogador(){const g=carroJogo(3,'#1457d9');
+ g.traverse(o=>{if(o.isMesh&&/^(capo|teto|dianteira)$/.test(o.userData.k)){o.material=o.material.clone();o.material.color.set(0xc8ced8);o.material.vertexColors=false}});
+ for(const z of[-.99,.99])caixa(g,2.6,.16,.03,0xc8ced8,-.2,.72,z).rotation.z=.3;return g}
 
 // cenas da história: andar/encarar usam posição e ângulo absolutos (nada acumula)
 const olha=(p,x,z)=>{p.rotation.y=Math.atan2(-(z-p.position.z),x-p.position.x)};
@@ -100,10 +104,11 @@ function anda(p,t,ini,fim_,a,b){const k=ss((t-ini)/(fim_-ini)),f=k>0&&k<1?Math.s
  p.position.x=a[0]+(b[0]-a[0])*k;p.position.z=a[1]+(b[1]-a[1])*k;p.pernas.forEach((q,n)=>q.rotation.z=n?-f:f);if(k>0&&k<1)olha(p,b[0],b[1])}
 const braco=(p,i,z,cot=0)=>{p.bracos[i].rotation.set(0,0,z);p.cotovelos[i].rotation.z=cot};
 
+// as duas cenas da história acontecem no mapa de cidade que o jogo já tem (atual=5)
+function mundoCidade(){const antes=atual;atual=5;preparaTrilha();const w=mundo(true);atual=antes;w.userData.real=1;return w}
+
 // o carro quebra e o rival leva embora a BMW
-window.cenaBMW=fim=>{const w=mundo(),bmw=carroJogo(3,'#1457d9'),rv=hellcat();
- bmw.traverse(o=>{if(o.isMesh&&/^(capo|teto|dianteira)$/.test(o.userData.k)){o.material=o.material.clone();o.material.color.set(0xc8ced8);o.material.vertexColors=false}});
- for(const z of[-.99,.99])caixa(bmw,2.6,.16,.03,0xc8ced8,-.2,.72,z).rotation.z=.3;
+window.cenaBMW=fim=>{const w=mundoCidade(),bmw=bmwDoJogador(),rv=hellcat();
  w.chao.add(bmw,rv);w.chao.carros=w.carros=[bmw,rv];const farol=faroisDe(bmw);faroisDe(rv);
  const eu=boneco(w,0,0,0,'piloto'),ele=boneco(w,0x222228,0,0);
  const fumo=[...Array(10)].map(()=>{const m=new T.Mesh(new T.SphereGeometry(.3,8,6),new T.MeshBasicMaterial({color:0xbbbbbb,transparent:true,depthWrite:false}));w.add(m);return m});
@@ -119,19 +124,20 @@ window.cenaBMW=fim=>{const w=mundo(),bmw=carroJogo(3,'#1457d9'),rv=hellcat();
   else{c.position.set(33,2.6,-10);c.lookAt(sai?Math.min(48,bmw.position.x):39,1,-2.5)}
   return{w,rpm:t<3?.2+Math.abs(Math.sin(t*11))*.25:t<12?.1:Math.min(1,.4+sai*.2),txt:t<4?'A BMW quebrou…':t<8?'':t<12?'“Belo carro. Agora é meu.”':'Ele levou seu carro embora!'}},fim,true)};
 
-// vitória final: o rival entrega o Hellcat
-window.cenaHellcat=fim=>{const w=mundo(),h=hellcat();w.chao.add(h);w.chao.carros=w.carros=[h];const farol=faroisDe(h);
+// vitória final: o rival devolve a BMW do jogador
+window.cenaHellcat=fim=>{const w=mundoCidade(),h=bmwDoJogador();w.chao.add(h);w.chao.carros=w.carros=[h];const farol=faroisDe(h);
  const eu=boneco(w,0,0,0,'piloto'),ele=boneco(w,0x222228,0,0);
  roda(15,(t,dt,c)=>{const sai=Math.max(0,t-10.5),x=12+ss(t/3.5)*22;
   poe(h,x+sai*sai*5,-1.5);farol.visible=t<3.5||t>9.4;
   eu.visible=t<8.8;anda(eu,t,7,8.8,[38,-4],[34,-2.7]);if(t<7)olha(eu,35,-4);
   ele.visible=t>3.8;anda(ele,t,4,5.6,[34,-2.7],[36.6,-4]);if(t>=5.6)olha(ele,sai?h.position.x:38,sai?-1.5:-4);
   const e=ss((t-5.7)/.6)*(1-ss((t-7)/.6));braco(ele,1,1.35*e,.15*e);braco(eu,0,1.2*e,.2*e);
+  if(t>=5.7&&!w.userData.chave){w.userData.chave=1;try{window.somToca?.('clique',.8)}catch(_){}}
   eu.vivo(t,1);ele.vivo(t,3,0,{fala:t>5.6&&t<7?1:0});
   if(sai&&ele.cabeca){ele.cabeca.rotation.z=-.4*ss(sai)}
   if(t<4){c.position.set(44,1.8,-7);c.lookAt(x,.8,-1.5)}else if(t<9){c.position.set(37.5,1.7,-8.5);c.lookAt(36.5,1,-3)}
   else{c.position.set(43,1.6,-5);c.lookAt(h.position)}
-  return{w,rpm:t<3.5?.4:t<9.4?.1:Math.min(1,.4+sai*.25),canta:sai>.2&&sai<1.2,txt:t<4?'O último rival parou…':t<9?'“O carro é seu agora.”':'O Hellcat é seu!'}},fim,true)};
+  return{w,rpm:t<3.5?.4:t<9.4?.1:Math.min(1,.4+sai*.25),canta:sai>.2&&sai<1.2,txt:t<4?'O último rival parou…':t<9?'“Sua BMW. Desculpe pelo que fiz.”':'A BMW é sua de novo!'}},fim,true)};
 
 // modelos do próprio jogo: carros da garagem e os bonecos do pódio
 function carroJogo(marca,cor){const a={m:S.marca,k:S.cor.lataria,d:S.dec,f:S.f1,c:carro};S.marca=marca;S.cor.lataria={a:cor,b:'#00e5ff',g:false,d:'x'};delete S.dec;S.f1=false;carro=null;
