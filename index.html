@@ -1606,6 +1606,11 @@ const mat=new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:fals
  float t=smoothstep(.025,.06,e/m)*(1.-smoothstep(90.,200.,m));gl_FragColor=mix(cor,vec4(.04,.02,.06,1.),t);}`});
 const cena2=new T.Scene(),cam2=new T.OrthographicCamera(-1,1,1,-1,0,1);cena2.add(new T.Mesh(new T.PlaneGeometry(2,2),mat));
 const tam=new T.Vector2();let soma=0,qtd=0,escala=1,antes=0,modoAnt;
+// opção no menu: resolução que abaixa sozinha, ligada ou desligada
+let resAuto=localStorage.getItem('resAuto')!=='0',resMudou=false;const botRes=[];
+const nomeRes=()=>botRes.forEach(b=>b.textContent='Resolução automática: '+(resAuto?'ligada':'desligada'));
+for(const pai of[$('m1'),menuP]){const b=document.createElement('button');b.onclick=()=>{resAuto=!resAuto;localStorage.setItem('resAuto',resAuto?'1':'0');soma=qtd=0;escala=1;resMudou=true;nomeRes();b.blur()};pai.appendChild(b);botRes.push(b)}
+nomeRes();
 const render3=R.render.bind(R);
 R.render=(cen,c)=>{if(cen!==sc||c!==cam)return render3(cen,c);
  const agora=performance.now(),dt=Math.min(.05,(agora-antes)/1000);antes=agora;
@@ -1613,9 +1618,9 @@ R.render=(cen,c)=>{if(cen!==sc||c!==cam)return render3(cen,c);
  U.uToon.value=toon?1:0;
  const fraco=matchMedia('(pointer:coarse)').matches,intervalo=(agora-(window.quadroAnt||agora))/1000;window.quadroAnt=agora;
  if(intervalo>0&&intervalo<.5){soma+=intervalo;qtd++}
- let mudou=toon!==modoAnt;modoAnt=toon;
- if(qtd>=45){const m=soma/qtd,antiga=escala;soma=qtd=0;if(m>1/28)escala=Math.max(.5,escala-.1);else if(m<1/52)escala=Math.min(1,escala+.05);mudou=mudou||escala!==antiga}
- if(mudou){R.setPixelRatio(Math.min(devicePixelRatio,toon?(fraco?1:1.25):.85)*escala*(LEVE?.65:1));size()}
+ let mudou=toon!==modoAnt||resMudou;modoAnt=toon;resMudou=false;
+ if(resAuto&&qtd>=45){const m=soma/qtd,antiga=escala;soma=qtd=0;if(m>1/28)escala=Math.max(.5,escala-.1);else if(m<1/52)escala=Math.min(1,escala+.05);mudou=mudou||escala!==antiga}
+ if(mudou){R.setPixelRatio(resAuto?Math.min(devicePixelRatio,toon?(fraco?1:1.25):.85)*escala*(LEVE?.65:1):Math.min(devicePixelRatio,1.25));size()}
  const liga=dirigindo&&!!carro,forca=noite?1.2:chove?1:dia?.7:.9;
  U.uFi.value=liga?forca:0;
  if(liga){carro.updateMatrixWorld(true);U.uFp.value.copy(carro.localToWorld(V(2.3,.9,0)));const a=carro.localToWorld(V(14,-.3,0));U.uFd.value.copy(a).sub(U.uFp.value).normalize()}
