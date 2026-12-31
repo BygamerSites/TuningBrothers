@@ -653,11 +653,11 @@ let __ultRasp=0;function raspar(nx,nz,meia){try{if(window.uma&&performance.now()
 function mostraDano(){if(!dano&&carro)carro.children.filter(m=>m.userData.risco).forEach(m=>carro.remove(m));gD.textContent=dano>0?'🔧 '+'▮'.repeat(Math.ceil((100-dano)/20)):'';if(!carro)return;carro.traverse(m=>{if(!m.isMesh||!m.material.color)return;const u=m.userData;u.c0=u.c0||m.material.color.clone();u.r0=u.r0||m.rotation.clone();m.material.color.copy(u.c0).multiplyScalar(1-dano*.005);m.rotation.copy(u.r0);if(dano>35&&/dianteira|capo|aerofolio/.test(u.k)){m.rotation.z+=.06*dano/50;m.rotation.x+=.08*dano/50}m.visible=!(dano>70&&/dianteira|saia/.test(u.k))})}
 function danificar(v){if(tempo<0||pausado||(atual===3&&Math.abs(vel)<31))return;dano=Math.min(100,dano+v*.6);mostraDano();if(dano>=100)fim(false,'Carro destruído')}
 const telaFim=novo('position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;pointer-events:auto;z-index:6;color:#fff;text-align:center;font-family:sans-serif','');
-function fim(ok,msg){if(pausado||festa)return;const mal=/destru/.test(msg)?'fogo':/estour/.test(msg)?'pneu':0;if(!ok&&!mal)return telaFinal(ok,msg);
+function fim(ok,msg){if(pausado||festa)return;const mal=/destru/.test(msg)?'fogo':/estour/.test(msg)?'pneu':0;if(ok||!mal)return telaFinal(ok,msg);
  let x=px,z=pz;if(atual!==4){const p=pista.P[idx];x=p.x;z=p.z}if(!ok){x=px;z=pz}festa={t:0,tipo:ok?Math.random()*2|0:mal,ok,msg,x,z,a:ang,v:Math.min(25,Math.abs(vel))};
  cine.style.display='block';cine.querySelector('b').textContent=!ok?(mal==='fogo'?'Bombeiros a caminho!':'Os pneus estouraram!'):['Zerinho da vitória!','Cavalo de pau!'][festa.tipo];for(const k in tecla)tecla[k]=0}
 function telaFinal(ok,msg){pausado=true;telaFim.style.display='flex';telaFim.style.background=ok?'linear-gradient(#0d5c2ecc,#000d)':'linear-gradient(#7a1018cc,#000d)';
- telaFim.innerHTML=`<div style="font-size:70px">${ok?'🏆':'💥'}</div><h1 style="font-size:52px;margin:0">${ok?'Venceu!':'Perdeu'}</h1><p>${msg}</p>`;
+ telaFim.innerHTML=`${ok?'':'<div style="font-size:70px">💥</div>'}<h1 style="font-size:52px;margin:0">${ok?'Venceu!':'Perdeu'}</h1><p>${msg}</p>`;
  for(const[t,fn]of[['Correr de novo',()=>{larga();consertar()}],['Trocar mapa',()=>troca.onclick()],['Garagem',()=>modo(false)]]){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{telaFim.style.display='none';pausado=false;fn()};telaFim.appendChild(b)}}
 let festa=null;
 const cine=novo('position:absolute;inset:0;display:none;pointer-events:auto;z-index:4','<div style="position:absolute;top:0;left:0;right:0;height:11%;background:#000"></div><div style="position:absolute;bottom:0;left:0;right:0;height:11%;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;font:italic bold 26px sans-serif"><b></b></div>');
@@ -850,8 +850,8 @@ try{Object.assign(H,JSON.parse(localStorage.getItem('historia2')))}catch(e){}
 let Hdev={f:0,d:0,at:null,carros:{},hq:0};
 try{Object.assign(Hdev,JSON.parse(localStorage.getItem('historiaDev')))}catch(e){}
 let noDev=false; // true só enquanto o modo dev está ativo
-const trocaSave=dev=>{const outro=dev?Hdev:H;H.f=outro.f;H.d=outro.d;H.at=outro.at;H.carros=outro.carros;H.hq=outro.hq;H.inf=outro.inf};
-const devParaH=()=>{Hdev.f=H.f;Hdev.d=H.d;Hdev.at=H.at;Hdev.carros=H.carros;Hdev.hq=H.hq};
+const trocaSave=dev=>{const outro=dev?Hdev:H;H.f=outro.f;H.d=outro.d;H.at=outro.at;H.carros=outro.carros;H.hq=outro.hq;for(const k of['bmw','correu','perdeuBMW','hellcat'])H[k]=outro[k];H.inf=outro.inf};
+const devParaH=()=>{Hdev.f=H.f;Hdev.d=H.d;Hdev.at=H.at;Hdev.carros=H.carros;Hdev.hq=H.hq;for(const k of['bmw','correu','perdeuBMW','hellcat'])Hdev[k]=H[k]};
 const MP=[0,900,2000,3500,5500,8000,11000,15000,20000];
 // cada motor comprado sobe a máxima: do piso ao teto do nível do carro
 // qualidade do carro vem do preço (0 nos iniciais, 1 no mais caro); o mesmo motor rende mais num carro melhor
@@ -903,6 +903,17 @@ const nomeCarro=k=>{const[m,n]=k.split(',');return marcas[m][0]+' '+(+n+1)};
 const preco=(m,n)=>Math.round([160,180,200,300,330,290,310,300,370][m]*(1+.17*n)*(n+1)*(n+2)*4/100)*100+m*100;
 function novoCarro(m,n){const c=JSON.parse(JSON.stringify(livre));Object.assign(c,{marca:m,nivel:n,motor:0,motores:[0],up:{turbo:0,pneu:0,susp:0},roda:1,capo:1,teto:1,aero:0,saia:1,kit:0,diant:1,tras:1,ade:0,alt:0,tam:1,larg:1,noite:false,var:0});delete c.dec;
  for(const k of['lataria','capo','teto','dianteira','traseira','retrovisor'])c.cor[k]={a:'#b9bfcc',b:'#00e5ff',g:false,d:'x'};for(const k in c.neon)c.neon[k]=false;return c}
+const pinta_=(c,ps,cor)=>{for(const k of ps)c.cor[k]={a:cor,b:'#00e5ff',g:false,d:'x'}};
+const adesivo=(d,y,w,h,r,a,b)=>({d,p:'ambos',x:50,y,w,h,r,a,b,inv:false,txt:''});
+function darBMW(){if(H.at||H.f||H.perdeuBMW)return;const c=novoCarro(3,0);
+ pinta_(c,['lataria','traseira','retrovisor'],'#1457d9');pinta_(c,['capo','teto','dianteira'],'#c8ced8');
+ c.dec={lista:[adesivo('Faixas',45,3.8,.8,-24,'#d4dae4','#8a93a6')],faixa:'',corFaixa:'#ffffff'};H.at='3,0';H.carros[H.at]=c;H.bmw=1;grava()}
+function perdeBMW(){if(!H.bmw||H.perdeuBMW||!H.correu||!window.cenaBMW)return;H.perdeuBMW=1;
+ delete H.carros['3,0'];H.carros['0,0']=H.carros['0,0']||novoCarro(0,0);H.at='0,0';S=copia(H.carros[H.at]);previa=null;montar();grava();
+ window.cenaBMW(()=>{pausado=false;ui();alert_('Você ficou a pé. A equipe te emprestou um Honda.')})}
+const alert_=m=>{const e=div('position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:30;background:#000d;color:#fff;font:bold 16px sans-serif;padding:10px 16px;border-radius:8px');e.textContent=m;setTimeout(()=>e.remove(),4000)};
+function daHellcat(){const k='8,4',c=H.carros[k]||novoCarro(8,4);pinta_(c,['lataria','capo','teto','dianteira','traseira','retrovisor'],'#111111');
+ c.dec={lista:[adesivo('Chamas',38,4.4,.65,0,'#ff5a00','#ffd000')],faixa:'',corFaixa:'#ffffff'};H.carros[k]=c;H.at=k;H.hellcat=1;previa=null;S=copia(c);montar();grava()}
 function corre(cap){if(H.apreendido&&window.delegacia)return window.delegacia(()=>{});window.HIST.chefe=cap!=null;const back={pista:atual};at={i:cap,...back};tela(0);
  S.var=cap==null?(S.mv||0):0;
  if(cap==null){atual=S.mp||0;S.noite=false;montado=''}else{const c=C[cap];atual=c[1];S.noite=!!c[6];monte_(cap);S.var=0}
@@ -927,13 +938,16 @@ const trafego0=trafego;trafego=function(dt){trafego0(dt);if(!at||at.i==null)retu
  if(t>18&&e!=='turbo')diz('')};
 
 
-const modo0=modo;modo=function(on){modo0(on);if(!on&&at){atual=at.pista;at=null;montado='';S.noite=false;chuva.visible=false;breu.style.display='none';aviso_.textContent='';troca.style.display='';montar();ui()}};
+const modo0=modo;modo=function(on){modo0(on);if(!on&&at){atual=at.pista;at=null;montado='';S.noite=false;chuva.visible=false;breu.style.display='none';aviso_.textContent='';troca.style.display='';montar();ui();perdeBMW()}};
 const fim0=telaFinal;telaFinal=function(ok,msg){if(!at)return fim0(ok,msg);pausado=true;const i=at.i;let g=0;
- if(i==null)g=ok?800+H.f*300:150;else if(ok&&i===H.f){g=1500+i*1200;H.f++;sel=Math.min(9,H.f)}H.d+=g;grava();
+ if(i==null)g=ok?800+H.f*300:150;else if(ok&&i===H.f){g=1500+i*1200;H.f++;sel=Math.min(9,H.f)}H.d+=g;H.correu=1;grava();
+ const final_=ok&&i===9;
  telaFim.style.display='flex';telaFim.style.background='#000d';telaFim.innerHTML=`<h1>${ok?'Venceu!':'Perdeu'}</h1><p>${msg}</p><p>${g?'+ R$ '+g:''}</p>`;
  for(const[n,fn]of[['Continuar',()=>modo(false)],['Correr de novo',()=>{larga();consertar()}]])el('button',telaFim,n,()=>{telaFim.style.display='none';pausado=false;fn()});
  // HQ do capítulo DEPOIS da corrida (nunca antes de iniciar): escondendo o resultado e tocando a sequência
- if(i!=null&&window.tocarHQ){telaFim.style.display='none';tocarHQ(i+1,()=>{telaFim.style.display='flex'})}};
+ if(i!=null&&window.tocarHQ){telaFim.style.display='none';tocarHQ(i+1,()=>{const mostra=()=>{pausado=true;telaFim.style.display='flex'};
+   if(!final_||!window.cenaHellcat)return mostra();
+   window.cenaHellcat(()=>{daHellcat();telaFim.querySelector('p').textContent='Você venceu! O Hellcat é seu.';mostra()})})}};
 // Ç pula a corrida (conta como vitória)
 addEventListener('keydown',e=>{if(dirigindo&&at&&!festa&&e.key.toLowerCase()==='ç'){menuP.style.display='none';telaFim.style.display='none';telaFinal(true,'Corrida pulada')}});
 
@@ -959,11 +973,11 @@ const ui0=ui;ui=function(){if(!window.HIST)return ui0();
  size()};
 
 const b=$('livre').nextElementSibling;b.disabled=false;b.innerHTML='Modo história<small>Lucas e a equipe contra 10 grupos rivais</small>';
-b.onclick=()=>{livre=S;window.HIST={grava};if(H.at)S=JSON.parse(JSON.stringify(H.carros[H.at]));else S=novoCarro(0,0);montar();tela(0);aba='carro';aba_=H.at?'chefao':'carro';sel=Math.min(9,H.f);alvo=vistas.carro.slice();ui();
+b.onclick=()=>{livre=S;window.HIST={grava};darBMW();if(H.at)S=JSON.parse(JSON.stringify(H.carros[H.at]));else S=novoCarro(0,0);montar();tela(0);aba='carro';aba_=H.at?'chefao':'carro';sel=Math.min(9,H.f);alvo=vistas.carro.slice();ui();
  if(!H.hq&&window.tocarHQ){H.hq=1;tocarHQ(0,()=>{})}};
 // Botão secreto do 2º modo história: só aparece após o código de quem fez o jogo (mesmo HESOYAM)
 const btDev=$('histDev');
-const entraDev=()=>{livre=S;noDev=true;trocaSave(true);window.HIST={grava};if(H.at)S=JSON.parse(JSON.stringify(H.carros[H.at]));else S=novoCarro(0,0);montar();tela(0);aba='carro';aba_=H.at?'chefao':'carro';sel=Math.min(9,H.f);alvo=vistas.carro.slice();ui();
+const entraDev=()=>{livre=S;noDev=true;trocaSave(true);window.HIST={grava};darBMW();if(H.at)S=JSON.parse(JSON.stringify(H.carros[H.at]));else S=novoCarro(0,0);montar();tela(0);aba='carro';aba_=H.at?'chefao':'carro';sel=Math.min(9,H.f);alvo=vistas.carro.slice();ui();
  if(!H.hq&&window.tocarHQ){H.hq=1;tocarHQ(0,()=>{})}};
 btDev.onclick=entraDev;
 // F1: passa de 400 km/h, gruda no chão e não quebra
