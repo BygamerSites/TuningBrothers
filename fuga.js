@@ -100,12 +100,23 @@ function boneco(pai,roupa,x,z,tipo){const olhos=[],sob=[],capa=tipo==='piloto'?c
  p.cabeca=pescoco;
  p.rosto=e=>{const s=e==='susto',d=e==='dor';olhos.forEach(o=>o.scale.set(1,s?1.8:d?.25:1,s?1.8:1));sob.forEach((b,i)=>{b.position.y=s?.3:.24;b.rotation.x=d?(i?.5:-.5):0});boca.scale.set(1,s?3.5:d?2.5:1,s?.7:1)};
  // vida continua: respiração, balanço de peso e cabeça olhando pros lados (nada de pose de zumbi)
- p.vivo=(tt,fase=0,extra=0)=>{const r=Math.sin(tt*1.9+fase),respira=Math.sin(tt*2.3+fase);
-  p.position.y+=respira*.012+extra;
-  p.bracos.forEach((b,i)=>{b.rotation.x+=Math.sin(tt*1.7+fase+i*2.1)*.055});
-  p.cotovelos.forEach((c,i)=>{c.rotation.z+=Math.sin(tt*2.1+fase+i*1.7)*.06});
-  p.joelhos.forEach((j,i)=>{j.rotation.z+=Math.max(0,Math.sin(tt*1.9+fase+i*3.1))*.05});
-  if(p.cabeca){p.cabeca.rotation.y+=Math.sin(tt*.9+fase)*.34;p.cabeca.rotation.z+=Math.sin(tt*1.3+fase*1.7)*.05;p.cabeca.position.y=1.95+respira*.012}};
+ // vida continua: respiracao, balanco de peso e cabeca olhando pros lados (limites naturais, sem rodar 360 graus).
+ // Cada quadro desfaz a oscilacao anterior e aplica a nova por cima da pose atual, entao nada acumula.
+ p.vivo=(tt,fase=0,extra=0,est={})=>{const dv=p._dv||(p._dv=[]);for(const q of dv)q[0][q[1]]-=q[2];dv.length=0;
+  const add=(o,k,v)=>{if(v){o[k]+=v;dv.push([o,k,v])}},respira=Math.sin(tt*2.3+fase),fa=est.fala||0,di=est.digita||0,mi=est.mira||0;
+  add(p.position,'y',respira*.012+extra);
+  p.bracos.forEach((b,i)=>{add(b.rotation,'x',Math.sin(tt*1.7+fase+i*2.1)*(.055+mi*.04));
+   if(fa)add(b.rotation,'x',Math.max(0,Math.sin(tt*4.2+fase+i*1.9))*fa*.22);
+   if(di)add(b.rotation,'x',Math.sin(tt*7+i*2.4)*.14)});
+  p.cotovelos.forEach((c,i)=>{add(c.rotation,'z',Math.sin(tt*2.1+fase+i*1.7)*(.06+fa*.14));if(di)add(c.rotation,'z',Math.cos(tt*6+i*2)*.1)});
+  p.joelhos.forEach((j,i)=>add(j.rotation,'z',Math.max(0,Math.sin(tt*1.9+fase+i*3.1))*.05));
+  if(p.cabeca){const c=p.cabeca; // olhada para os lados: no maximo ~18 graus pra cada lado
+   add(c.rotation,'y',Math.sin(tt*.9+fase)*(.3+mi*.12));
+   add(c.rotation,'z',Math.sin(tt*1.3+fase*1.7)*.05);
+   if(fa)add(c.rotation,'x',Math.max(0,Math.sin(tt*4.2+fase))*fa*.1); // assente a cabeca enquanto fala
+   if(di)add(c.rotation,'x',.2+Math.sin(tt*1.8)*.04); // olha pra tela do computador
+   if(est.olhaBaixo)add(c.rotation,'x',.22+Math.max(0,Math.sin(tt*3.4))*.1);
+   c.position.y=1.95+respira*.012}};
  p.bracos=[-1,1].map(l=>{const b=grupo(p,0,1.62,l*.43);peca(b,bola(.13),roupa,0,0,0);peca(b,cil(.11,.09,.4),roupa,0,-.18,0);const c=grupo(b,0,-.38,0);p.cotovelos.push(c);peca(c,cil(.09,.07,.34),roupa,0,-.16,0);peca(c,bola(.1),pele,0,-.37,0);return b});
  if(tipo){caixa(p,.5,.1,.56,0x0b0b0d,0,.9,0);caixa(p,.04,.12,.14,0xd9b23a,.26,.9,0)}
  if(pol){caixa(p,.03,.5,.09,0x05070f,.245,1.45,0);caixa(p,.04,.15,.13,0xf6c514,.245,1.55,-.17);caixa(p,.05,.06,.06,0xfff1a8,.26,1.55,-.17);
@@ -230,7 +241,7 @@ function ronco(){const mudo=[...menuP.querySelectorAll('button')].some(b=>b.text
  const ruido=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),am=ruido.getChannelData(0);for(let i=0;i<am.length;i++)am[i]=Math.random()*2-1;
  const chia=AC.createBufferSource(),bp=AC.createBiquadFilter(),gp=AC.createGain();chia.buffer=ruido;chia.loop=true;bp.type='bandpass';bp.frequency.value=1100;bp.Q.value=9;gp.gain.value=0;chia.connect(bp);bp.connect(gp);gp.connect(AC.destination);chia.start();
  const amostra=AC.createBufferSource(),ga=AC.createGain();ga.gain.value=0;ga.connect(AC.destination);let tem=false,antes=false,fim_=false;
- fetch('freesound_community-engine-47745.mp3').then(x=>x.arrayBuffer()).then(x=>AC.decodeAudioData(x)).then(x=>{if(fim_)return;amostra.buffer=x;amostra.loop=true;amostra.connect(ga);amostra.start();tem=true}).catch(()=>{});
+ fetch((window.leSon&&window.leSon('freesound_community-engine-47745.mp3'))||'freesound_community-engine-47745.mp3').then(x=>x.arrayBuffer()).then(x=>AC.decodeAudioData(x)).then(x=>{if(fim_)return;amostra.buffer=x;amostra.loop=true;amostra.connect(ga);amostra.start();tem=true}).catch(()=>{});
  const sopro=(freq,vol,dur,tipo)=>{const o=AC.createBufferSource(),fl=AC.createBiquadFilter(),v=AC.createGain(),n=AC.currentTime;o.buffer=ruido;fl.type=tipo;fl.frequency.value=freq;v.gain.setValueAtTime(vol,n);v.gain.exponentialRampToValueAtTime(.001,n+dur);o.connect(fl);fl.connect(v);v.connect(AC.destination);o.start(n);o.stop(n+dur)};
  sopro(700,.09,6,'bandpass'); // galera
  return{set(r,t=0,canta,calado){const n=AC.currentTime,rit=window.ritmo||1,fase=(t*.85)%1,andando=r>.45;
@@ -298,7 +309,7 @@ function somPassarinho(){const mudo=[...menuP.querySelectorAll('button')].some(b
  curva(filtro.frequency,[[1.1,180],[3.2,900],[4.1,3200],[4.7,700],[6,250]]);curva(g.gain,vol);forma.connect(filtro);filtro.connect(g);g.connect(sai);
  for(const[tipo,m]of[['sawtooth',1],['square',.5],['sawtooth',1.51]]){const o=AC.createOscillator();o.type=tipo;curva(o.frequency,giro.map(([t,h])=>[t,h*m]));o.connect(forma);o.start(n+1.1);o.stop(n+6)}
  chiado(3.3,5.4,'bandpass',[[3.3,300],[4.1,2200],[5.4,250]],[[3.3,0],[4.1,.5],[5.4,0]]); // vento da passagem
- fetch('freesound_community-engine-47745.mp3').then(x=>x.arrayBuffer()).then(x=>AC.decodeAudioData(x)).then(b=>{const agora=AC.currentTime-n;if(parado||agora>3)return;const o=AC.createBufferSource(),ga=AC.createGain();o.buffer=b;o.loop=true;curva(o.playbackRate,giro.map(([t,h])=>[t,h/100]));curva(ga.gain,vol.map(([t,v])=>[t,v*1.8]));o.connect(ga);ga.connect(sai);o.start(Math.max(AC.currentTime,n+1.1));o.stop(n+6)}).catch(()=>{});
+ fetch((window.leSon&&window.leSon('freesound_community-engine-47745.mp3'))||'freesound_community-engine-47745.mp3').then(x=>x.arrayBuffer()).then(x=>AC.decodeAudioData(x)).then(b=>{const agora=AC.currentTime-n;if(parado||agora>3)return;const o=AC.createBufferSource(),ga=AC.createGain();o.buffer=b;o.loop=true;curva(o.playbackRate,giro.map(([t,h])=>[t,h/100]));curva(ga.gain,vol.map(([t,v])=>[t,v*1.8]));o.connect(ga);ga.connect(sai);o.start(Math.max(AC.currentTime,n+1.1));o.stop(n+6)}).catch(()=>{});
  return()=>{parado=true;sai.gain.setTargetAtTime(0,AC.currentTime,.05);setTimeout(()=>sai.disconnect(),400)}}
 
 // entrada: passarinho no céu, o carro passa por cima, imagens de TV e chegada
@@ -411,9 +422,7 @@ function captura(fim){preparaTrilha();const w=mundo(true);w.userData.real=1;cons
   // os outros dois correm das viaturas e cercam apontando
   [g1,g2].forEach((g,i)=>{const k=um((t-8.2-i*.3)/(2.6+i*.4)),s0=157-i*2,l0=i?7:-3,s1=i?174.5:169,l1=i?3.2:7.4;no(g,mix(s0,s1,k),mix(l0,l1,k)-(i?Math.sin(k*PI)*3.2:0),171.8-s1,5.2-l1);
    if(k>0&&k<1)corre(g,t*10+i*2,.9);else pose(g,[[.3,-.25],[-.3,-.1]],RETO);g.bracos.forEach((b,n)=>b.rotation.z=MIRA[n][0]);g.cotovelos.forEach((b,n)=>b.rotation.z=MIRA[n][1])});
-  guardas.forEach((g,i)=>g.vivo(t,i*1.7));
-  [g1,g2].forEach((g,i)=>{if(t>10.8){g.bracos.forEach((b,n)=>b.rotation.x+=Math.sin(t*1.6+i*2+n)*.07);g.cabeca.rotation.y+=Math.sin(t*1.1+i*2.4)*.18}});
-  if(g0&&t>10.6&&t<13.6){g0.cabeca.rotation.x+=Math.max(0,Math.sin(t*3.4))*.14}
+  guardas.forEach((g,i)=>g.vivo(t,i*1.7,0,{mira:t>8.4?1:0,olhaBaixo:g===g0&&t>10.6&&t<13.6}));
   nos.vivo(t,4.2);
   if(soco.visible){const p=via(173.4,6);soco.position.set(p.x,(p.y||0)+2,p.z);soco.scale.setScalar(.5+(t-9.62)*3)}
   if(t>9.55&&t<9.95){window.lento=Math.min(window.lento||1,.35);}
@@ -466,10 +475,7 @@ function delegacia(fim){const w=mundo(true);w.fog=new T.Fog(0x9aa3b5,55,160);w.u
  const nos=boneco(w,0,1.4,-.7,'piloto');nos.rotation.y=PI/2+.15;nos.rosto('dor');
  roda(6,(t,dt,c)=>{window.tocaMusicaDelegacia?.();const k=ss(Math.min(1,t/5));c.position.set(7.5-4*k+Math.sin(t*1.3)*.12,3.1-1.1*k,7.5-4.2*k);c.lookAt(1.2,1.5,-2.2);
   pm.bracos[1].rotation.z=t>2?1.1+Math.sin(t*2.2)*.18:0;pm.rosto(t>3?'susto':'');if(t>3)nos.rosto('susto');
-  pm.vivo(t,0);escrivao.vivo(t,2.3);nos.vivo(t,4.6);
-  if(t>2){pm.bracos[1].rotation.x+=Math.sin(t*4.6)*.22;pm.bracos[0].rotation.z+=Math.sin(t*2.3)*.16;pm.cabeca.rotation.z+=Math.sin(t*4.6)*.07}
-  escrivao.bracos.forEach((b,i)=>{b.rotation.x+=Math.sin(t*7+i*2.4)*.16;b.rotation.z+=Math.cos(t*6+i*2)*.12});
-  escrivao.cabeca.rotation.x+=.22+Math.sin(t*1.8)*.05;
+  pm.vivo(t,0,0,{fala:t>2?1:0});escrivao.vivo(t,2.3,0,{digita:1});nos.vivo(t,4.6);
   return{w,rpm:0,mudo:true,txt:t<3?'Delegacia…':'“Quer o carro? Paga a fiança.”'}},()=>cobra(fim))}
 function cobra(fim){window.tocaMusicaDelegacia?.();const H=window.HIST&&window.HISTORIA?.H,valor=H?Math.min(400,Math.max(0,H.d)):400,o=document.createElement('div');
  o.style.cssText='position:fixed;inset:0;z-index:9;background:#000e;color:#fff;font:18px sans-serif;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;text-align:center;padding:20px';
