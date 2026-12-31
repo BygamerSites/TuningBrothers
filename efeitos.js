@@ -15,6 +15,12 @@ sl.oninput=()=>{escala=sl.value/100;rot.textContent=sl.value+'%';localStorage.se
 sel.onchange=()=>{saida=sel.value;localStorage.setItem('saida',saida);sel.blur()};
 aplica();
 
+// realista: o que passa pelas bordas fica desfocado, o centro continua nítido
+window.criaDesfoque=pai=>{const d=document.createElement('div'),m='radial-gradient(ellipse at 50% 55%,transparent 30%,#000 78%)';
+ d.style.cssText=`position:fixed;inset:0;pointer-events:none;display:none;-webkit-mask-image:${m};mask-image:${m}`;pai.appendChild(d);let ant=0;
+ return px=>{px=Math.round(px*2)/2;if(px===ant)return;ant=px;d.style.display=px?'block':'none';d.style.backdropFilter=d.style.webkitBackdropFilter=`blur(${px}px)`}};
+const desfoque=window.criaDesfoque(document.body);document.body.insertBefore(document.body.lastChild,tela2d.nextSibling);
+
 // linhas de velocidade + campo de visão abrindo
 const fx=document.createElement('canvas');fx.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2';document.body.appendChild(fx);
 const g=fx.getContext('2d');let fov0=cam.fov,lancar=false;
@@ -30,6 +36,6 @@ const dirigir1=dirigir;dirigir=function(t){dirigir1(t);
  g.clearRect(0,0,fx.width,fx.height);
  const f=dirigindo&&!festa&&!pausado?Math.max(0,Math.min(1,(Math.abs(vel)-22)/45)):0;
  const alvo=fov0+f*16;if(Math.abs(cam.fov-alvo)>.05){cam.fov+=(alvo-cam.fov)*.12;cam.updateProjectionMatrix()}
- if(!f)return;const cx=fx.width/2,cy=fx.height/2,r=Math.hypot(cx,cy);g.strokeStyle=`rgba(255,255,255,${.15+f*.45})`;g.lineWidth=1+f;g.beginPath();
+ desfoque(window.realista&&f?f*(tecla.shift?9:6):0);if(!f||window.realista)return;const cx=fx.width/2,cy=fx.height/2,r=Math.hypot(cx,cy);g.strokeStyle=`rgba(255,255,255,${.15+f*.45})`;g.lineWidth=1+f;g.beginPath();
  for(let i=0;i<f*50;i++){const a=Math.random()*7,d=r*(.55+Math.random()*.3),l=r*(.08+f*.25),c=Math.cos(a),s=Math.sin(a);g.moveTo(cx+c*d,cy+s*d);g.lineTo(cx+c*(d+l),cy+s*(d+l))}g.stroke()})();
 })();
