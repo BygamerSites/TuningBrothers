@@ -16,7 +16,7 @@ sel.onchange=()=>{saida=sel.value;localStorage.setItem('saida',saida);sel.blur()
 aplica();
 
 // realista: o que passa pelas bordas fica desfocado, o centro continua nítido
-window.criaDesfoque=pai=>{const d=document.createElement('div'),m='radial-gradient(ellipse at 50% 55%,transparent 30%,#000 78%)';
+window.criaDesfoque=pai=>{const d=document.createElement('div'),m='radial-gradient(ellipse at 50% 55%,transparent 22%,#000 70%)';
  d.style.cssText=`position:fixed;inset:0;pointer-events:none;display:none;-webkit-mask-image:${m};mask-image:${m}`;pai.appendChild(d);let ant=0;
  return px=>{px=Math.round(px*2)/2;if(px===ant)return;ant=px;d.style.display=px?'block':'none';d.style.backdropFilter=d.style.webkitBackdropFilter=`blur(${px}px)`}};
 const desfoque=window.criaDesfoque(document.body);document.body.insertBefore(document.body.lastChild,tela2d.nextSibling);
@@ -24,6 +24,21 @@ const desfoque=window.criaDesfoque(document.body);document.body.insertBefore(doc
 // linhas de velocidade + campo de visão abrindo
 const fx=document.createElement('canvas');fx.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2';document.body.appendChild(fx);
 const g=fx.getContext('2d');let fov0=cam.fov,lancar=false;
+
+// vibração da câmera em alta velocidade, contra-esterço e fumaça no drift
+// na corrida: peso nas curvas; câmera "Próxima" vira perseguição rente ao chão
+let rolo=0,rumo=0;
+const render1=R.render.bind(R);R.render=(cen,c)=>{if(cen!==sc||c!==cam||!carro||!dirigindo||pausado||festa)return render1(cen,c);
+ const p=cam.position.clone(),q=cam.quaternion.clone(),x=carro.rotation.x,y=carro.rotation.y;
+ const giro=Math.atan2(Math.sin(y-rumo),Math.cos(y-rumo));rumo=y;rolo+=(Math.max(-.07,Math.min(.07,giro*vel*.006))-rolo)*.1;carro.rotation.x=x+rolo;
+ if(modoCam===1){const fx=Math.cos(ang),fz=-Math.sin(ang),a=carro.position;cam.position.set(a.x-fx*6,a.y+.95,a.z-fz*6);cam.lookAt(a.x+fx*4,a.y+.7,a.z+fz*4)}
+ const k=window.realista?Math.max(0,Math.abs(vel)-30)*.0012:0;cam.position.x+=(Math.random()-.5)*k;cam.position.y+=(Math.random()-.5)*k;
+ render1(cen,c);cam.position.copy(p);cam.quaternion.copy(q);carro.rotation.x=x};
+let ests=0;
+const dirigir0=dirigir;dirigir=function(t){dirigir0(t);if(!carro||festa)return;
+ const d=Math.atan2(Math.sin(deriva-ang),Math.cos(deriva-ang)),drift=Math.abs(vel)>8&&Math.abs(d)>.18&&Math.abs(d)<1.6;
+ if(drift||ests)carro.children.forEach(o=>{if(o.userData.roda&&o.position.x>0){o.rotation.order='YZX';o.rotation.y=drift?Math.max(-.6,Math.min(.6,d)):0}});ests=drift;
+ if(drift&&Math.random()<.6)for(const z of[-.95,.95])solta(carro.localToWorld(new T.Vector3(-1.4,.35,z)),0xdddddd,.6,1,.5,1.1)};
 
 window.tipoSaida=()=>window.ON?window.ON.saida?.()||'derrapando':saida;
 window.lanca=()=>lancar=true;
@@ -36,6 +51,7 @@ const dirigir1=dirigir;dirigir=function(t){dirigir1(t);
  g.clearRect(0,0,fx.width,fx.height);
  const f=dirigindo&&!festa&&!pausado?Math.max(0,Math.min(1,(Math.abs(vel)-22)/45)):0;
  const alvo=fov0+f*16;if(Math.abs(cam.fov-alvo)>.05){cam.fov+=(alvo-cam.fov)*.12;cam.updateProjectionMatrix()}
- desfoque(window.realista&&f?f*(tecla.shift?9:6):0);if(!f||window.realista)return;const cx=fx.width/2,cy=fx.height/2,r=Math.hypot(cx,cy);g.strokeStyle=`rgba(255,255,255,${.15+f*.45})`;g.lineWidth=1+f;g.beginPath();
+ const fr=dirigindo&&!festa&&!pausado?Math.max(0,Math.min(1,(Math.abs(vel)-14)/40)):0;
+ desfoque(window.realista?fr*(tecla.shift?16:11):0);if(!f||window.realista)return;const cx=fx.width/2,cy=fx.height/2,r=Math.hypot(cx,cy);g.strokeStyle=`rgba(255,255,255,${.15+f*.45})`;g.lineWidth=1+f;g.beginPath();
  for(let i=0;i<f*50;i++){const a=Math.random()*7,d=r*(.55+Math.random()*.3),l=r*(.08+f*.25),c=Math.cos(a),s=Math.sin(a);g.moveTo(cx+c*d,cy+s*d);g.lineTo(cx+c*(d+l),cy+s*(d+l))}g.stroke()})();
 })();
