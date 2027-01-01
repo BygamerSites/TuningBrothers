@@ -10,7 +10,7 @@
 const fs = require('fs'), path = require('path');
 const RAIZ = __dirname, rd = (p) => fs.readFileSync(path.join(RAIZ, p), 'utf8');
 const ex = (p) => fs.existsSync(path.join(RAIZ, p));
-const mime = (f) => f.endsWith('.mp3') ? 'audio/mpeg' : f.endsWith('.wav') ? 'audio/wav' : f.endsWith('.ogg') ? 'audio/ogg' : f.endsWith('.png') ? 'image/png' : f.endsWith('.jpg') ? 'image/jpeg' : 'application/octet-stream';
+const mime = (f) => f.endsWith('.mp3') ? 'audio/mpeg' : f.endsWith('.wav') ? 'audio/wav' : f.endsWith('.ogg') ? 'audio/ogg' : f.endsWith('.mp4') ? 'video/mp4' : f.endsWith('.png') ? 'image/png' : f.endsWith('.jpg') ? 'image/jpeg' : 'application/octet-stream';
 const b64 = (p) => 'data:' + mime(p) + ';base64,' + fs.readFileSync(path.join(RAIZ, p)).toString('base64');
 const FONTE = ex('index.fonte.html') ? 'index.fonte.html' : 'index.html';
 
@@ -24,6 +24,9 @@ html = html.replace(/<script src="([^"]+\.js)"><\/script>/g, (m, f) => {
   if (/<\/script/i.test(js)) throw new Error(f + ' contém </script>');
   return `<script data-src="${f}">\n/* ===== ${f} (embutido pelo build.js a partir de ${f}) ===== */\n${js}\n</script>`;
 });
+
+// 1b) vídeo de abertura: src="abertura.mp4" -> data URL (toca enquanto o jogo carrega, sem som)
+if (ex('abertura.mp4')) { html = html.replace(/src="abertura\.mp4"/g, () => 'src="' + b64('abertura.mp4') + '"'); }
 
 // 2) músicas: um bloco JSON no lugar de musicas-menu.js (o jogo lê em window.FAIXAS/CORRIDA/DRIFT)
 const arr = (f) => { const t = rd(f), i = t.indexOf('['), j = t.lastIndexOf(']'); if (i < 0 || j < i) throw new Error('sem faixas em ' + f); return t.slice(i, j + 1).replace(/'/g, '"'); };
@@ -47,7 +50,7 @@ if (!html.includes('id="DADOS_ANCORA"')) html = html.replace(/<\/body>/, () => b
 if (!html.includes('id="SONS_EMB"') || !html.includes('id="MUSICAS_EMB"')) throw new Error('dados: não achei </body>');
 
 // 4) nenhum arquivo externo pode sobrar (o jogo precisa carregar tudo de dentro do HTML)
-const sobrou = [...html.matchAll(/<(script|link|img)\b([^>]*)>/gi)].map((m) => { const a = m[2].match(/(?<![-\w])(?:src|href)="([^"]+)"/); return a && !/^(#|data:|https?:)/.test(a[1]) ? a[1] : null; }).filter(Boolean);
+const sobrou = [...html.matchAll(/<(script|link|img|video|source)\b([^>]*)>/gi)].map((m) => { const a = m[2].match(/(?<![-\w])(?:src|href)="([^"]+)"/); return a && !/^(#|data:|https?:)/.test(a[1]) ? a[1] : null; }).filter(Boolean);
 if (sobrou.length) console.warn('AVISO: referências a arquivos externos:', sobrou.join(', '));
 
 fs.writeFileSync(path.join(RAIZ, 'index.html'), html);
