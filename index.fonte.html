@@ -823,7 +823,7 @@ $('livre').onclick=()=>{tela(0);sec=aba='carro';ui()};
 
 function size(){const W=innerWidth,H=innerHeight,cheia=dirigindo||!$('m').hidden,ret=W<=H,th=cheia?0:$('top').offsetHeight,y=!cheia&&ret?th:0,h=!cheia&&ret?H*.6-th:H,l=$('lado'),lt=ret?H*.6+4:th+10;
  l.style.top=lt+'px';l.style.maxHeight=(H-lt-64)+'px';R.setSize(W,h);$('v').style.top=y+'px';cam.aspect=W/h;cam.updateProjectionMatrix()}
-onresize=size;size();montar();ui();tela(1);window.__trailerGate=true;(()=>{const t=setInterval(()=>{if(window.trailer){clearInterval(t);try{window.trailer()}catch(e){}}},200);setTimeout(()=>clearInterval(t),30000)})();
+onresize=size;size();montar();ui();tela(1);
 R.setAnimationLoop(t=>{if(dirigindo){if(!pausado)dirigir(t);antes=t;return}antes=t;if(girar)alvo[0]+=.005;for(let i=0;i<5;i++)at[i]+=(alvo[i]-at[i])*.08;
  const[a,b,d,x,y]=at,k=d*Math.max(1.5,1.35/cam.aspect);
  cam.position.set(x+k*Math.sin(b)*Math.sin(a),y+k*Math.cos(b),k*Math.sin(b)*Math.cos(a));cam.lookAt(x,y,0);
@@ -1922,4 +1922,3 @@ R.render=(cen,c)=>{if(cen!==sc||c!==cam)return antes(cen,c);
 <script src="sons_fuga.js"></script>
 <script src="acabamento.js"></script>
 </body></html>
-function atualiza(){if(window.__trailerTocando){if(!m.paused)m.pause();if(!r.paused)r.pause();if(!dr.paused)dr.pause();return}if(window.__trailerGate){if(!m.paused)m.pause();return}m.volume=vol/100*(hq?.4:1);const vale=dirigindo&&!hq&&atual!==3,drift=dirigindo&&!hq&&atual===3;
