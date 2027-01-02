@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏎️</text></svg>"><style>img:not([src]){display:none}img[src=""]{display:none}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏎️</text></svg>"><style>img:not([src]){display:none}img[src=""]{display:none}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#0c0a1c"><meta name="mobile-web-app-capable" content="yes">
 <title>Garagem Tuning 3D</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,800&display=swap" rel="stylesheet">
 <style>
@@ -89,7 +89,7 @@ for(const tipo of['keydown','keyup'])addEventListener(tipo,e=>{if(!e.isTrusted||
 <script>
 const T=THREE,$=id=>document.getElementById(id);
 // modo leve: liga sozinho em vídeo integrado, celular simples ou PC com até 4 núcleos
-window.LEVE=(()=>{try{const g=document.createElement('canvas').getContext('webgl'),e=g.getExtension('WEBGL_debug_renderer_info'),n=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'';return /intel|mali|powervr|swiftshader|basic render|adreno \(tm\) [3-5]/i.test(n)||navigator.hardwareConcurrency<=4}catch(e){return true}})();
+window.LEVE=(()=>{try{if(window.__TB_APP__||/[?&]mobile=1\b/.test(location.search)||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||(matchMedia&&matchMedia('(pointer:coarse)').matches))return true;const g=document.createElement('canvas').getContext('webgl'),e=g.getExtension('WEBGL_debug_renderer_info'),n=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'';return /intel|mali|powervr|swiftshader|basic render|adreno \(tm\) [3-5]/i.test(n)||navigator.hardwareConcurrency<=4}catch(e){return true}})();
 const col={W:'#eef0f4',S:'#b9bfcc',R:'#e01b24',B:'#1268e8',P:'#8a22d8',Y:'#f6c514',G:'#3ecb1e',K:'#1c1c24',H:'#55596a',O:'#f47216',L:'#4aa3ee',N:'#1b2fa0',V:'#14b866'};
 const marcas=[['Honda','WSRBP',0],['Toyota','WWRSK',0],['Mazda','BYGWP',0],['BMW','BSNPK',1],['Mercedes-Benz','WKSRK',1],['Audi','SBHGK',1],['Chevrolet','RBBYK',2],['Ford','LNRWN',2],['Dodge','PKOVK',2]];
 const grupos=['JDM','Alemão','Muscle car'];
@@ -728,7 +728,7 @@ let cy=0,vy=0,ar=false,giroCam=Math.PI,re=false,vx=0,vz=0,gir=0;
 function dirigir(t){const dt=Math.min(.05,(t-antes)/1000||.016);
  if(festa)return comemorar(dt);
  const gp=[...(navigator.getGamepads?navigator.getGamepads():[])].find(Boolean),bt=i=>gp&&gp.buttons[i]?gp.buttons[i].value:0;
- let ac=(tecla.w||tecla.arrowup?1:0)-(tecla.s||tecla.arrowdown?1:0)+bt(7)-bt(6),dir=(tecla.a||tecla.arrowleft?1:0)-(tecla.d||tecla.arrowright?1:0);
+ let ac=(tecla.w||tecla.arrowup?1:0)-(tecla.s||tecla.arrowdown?1:0)+bt(7)-bt(6),dir=(tecla.a||tecla.arrowleft?1:0)-(tecla.d||tecla.arrowright?1:0)+(window.__tbDir||0);
  if(gp&&Math.abs(gp.axes[0])>.15)dir=-gp.axes[0];const freio=tecla[' ']||bt(0);if(bt(14)||bt(15))dir=bt(14)-bt(15);window.gpAc=bt(7)-bt(6);
  ac=Math.max(-1,Math.min(1,ac));
  // volante progressivo: gira aos poucos e volta sozinho
@@ -1923,4 +1923,5 @@ R.render=(cen,c)=>{if(cen!==sc||c!==cam)return antes(cen,c);
 <script src="fuga.js"></script>
 <script src="sons_fuga.js"></script>
 <script src="acabamento.js"></script>
+<script src="mobile.js"></script>
 </body></html>

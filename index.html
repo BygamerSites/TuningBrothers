@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏎️</text></svg>"><style>img:not([src]){display:none}img[src=""]{display:none}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏎️</text></svg>"><style>img:not([src]){display:none}img[src=""]{display:none}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#0c0a1c"><meta name="mobile-web-app-capable" content="yes">
 <title>Garagem Tuning 3D</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,800&display=swap" rel="stylesheet">
 <style>
@@ -89,7 +89,7 @@ for(const tipo of['keydown','keyup'])addEventListener(tipo,e=>{if(!e.isTrusted||
 <script>
 const T=THREE,$=id=>document.getElementById(id);
 // modo leve: liga sozinho em vídeo integrado, celular simples ou PC com até 4 núcleos
-window.LEVE=(()=>{try{const g=document.createElement('canvas').getContext('webgl'),e=g.getExtension('WEBGL_debug_renderer_info'),n=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'';return /intel|mali|powervr|swiftshader|basic render|adreno \(tm\) [3-5]/i.test(n)||navigator.hardwareConcurrency<=4}catch(e){return true}})();
+window.LEVE=(()=>{try{if(window.__TB_APP__||/[?&]mobile=1\b/.test(location.search)||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||(matchMedia&&matchMedia('(pointer:coarse)').matches))return true;const g=document.createElement('canvas').getContext('webgl'),e=g.getExtension('WEBGL_debug_renderer_info'),n=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'';return /intel|mali|powervr|swiftshader|basic render|adreno \(tm\) [3-5]/i.test(n)||navigator.hardwareConcurrency<=4}catch(e){return true}})();
 const col={W:'#eef0f4',S:'#b9bfcc',R:'#e01b24',B:'#1268e8',P:'#8a22d8',Y:'#f6c514',G:'#3ecb1e',K:'#1c1c24',H:'#55596a',O:'#f47216',L:'#4aa3ee',N:'#1b2fa0',V:'#14b866'};
 const marcas=[['Honda','WSRBP',0],['Toyota','WWRSK',0],['Mazda','BYGWP',0],['BMW','BSNPK',1],['Mercedes-Benz','WKSRK',1],['Audi','SBHGK',1],['Chevrolet','RBBYK',2],['Ford','LNRWN',2],['Dodge','PKOVK',2]];
 const grupos=['JDM','Alemão','Muscle car'];
@@ -423,7 +423,7 @@ const mar=new T.Object3D();
 function monta(n){montado=n+'-'+(S.var||0);cena.traverse(m=>{m.geometry?.dispose();[].concat(m.material||[]).forEach(a=>a.dispose());if(m.isInstancedMesh)m.dispose()});cena.clear();colisao.length=CURVAS.length=0;for(const k in lotes)delete lotes[k];for(const k in instancias)delete instancias[k];rs=7;MORROS=[];ondas=n===2?.4:0;monte=n===3?1:0;colina=n===1?9:0;ATAL=[];
  const chapa=(w,d,c,x,y,z)=>{const m=obj(new T.PlaneGeometry(w,d),lam(c),x,y,z,cena);m.rotation.x=-Math.PI/2};
  const parede=(x,z,nx,nz,fn,perde)=>{const o=duro(coisa(x,z,1.7,1.7,perde?0:1e9,1,fn,false,true));o.firme=1;o.n=[nx,nz];o.perde=perde};
- let lo=1e9,hi=-1e9;for(let x=-400;x<=880;x+=20)for(let z=-800;z<=390;z+=20){const y=chao(x,z);lo=Math.min(lo,y);hi=Math.max(hi,y)}const sg=!window.SIMPLES?[260,240]:hi-lo<.05?[40,40]:[173,160],gc=new T.PlaneGeometry(1300,1200,...sg);gc.rotateX(-Math.PI/2);gc.translate(240,0,-207);const gp=gc.attributes.position;for(let i=0;i<gp.count;i++)gp.setY(i,chao(gp.getX(i),gp.getZ(i))-.12);gc.computeVertexNormals();const vc=[];for(let i=0;i<gp.count;i++){const t=.82+rnd()*.3;vc.push(t,t,t*.95)}gc.setAttribute('color',new T.Float32BufferAttribute(vc,3));obj(gc,lam(n<3?0x4f8a36:n===3?0x8a6a44:n===5?0x2a2c33:0x3f7a3c,{vertexColors:true}),0,0,0,cena);
+ const sg=[260,240],gc=new T.PlaneGeometry(1300,1200,...sg);gc.rotateX(-Math.PI/2);gc.translate(240,0,-207);const gp=gc.attributes.position;for(let i=0;i<gp.count;i++)gp.setY(i,chao(gp.getX(i),gp.getZ(i))-.12);gc.computeVertexNormals();const vc=[];for(let i=0;i<gp.count;i++){const t=.82+rnd()*.3;vc.push(t,t,t*.95)}gc.setAttribute('color',new T.Float32BufferAttribute(vc,3));obj(gc,lam(n<3?0x4f8a36:n===3?0x8a6a44:n===5?0x2a2c33:0x3f7a3c,{vertexColors:true}),0,0,0,cena);
  if(n===4){// campo com gols
   for(let x=-80;x<80;x+=20)chapa(10,100,0x478a44,x+5,.02,0);chapa(1,100,0xffffff,0,.04,0);
   const cerca=(x,z,w,d,nx,nz)=>parede(x,z,nx,nz,()=>poe('muro',x,1.5,z,w,3,d,0x9a9ea4));
@@ -728,7 +728,7 @@ let cy=0,vy=0,ar=false,giroCam=Math.PI,re=false,vx=0,vz=0,gir=0;
 function dirigir(t){const dt=Math.min(.05,(t-antes)/1000||.016);
  if(festa)return comemorar(dt);
  const gp=[...(navigator.getGamepads?navigator.getGamepads():[])].find(Boolean),bt=i=>gp&&gp.buttons[i]?gp.buttons[i].value:0;
- let ac=(tecla.w||tecla.arrowup?1:0)-(tecla.s||tecla.arrowdown?1:0)+bt(7)-bt(6),dir=(tecla.a||tecla.arrowleft?1:0)-(tecla.d||tecla.arrowright?1:0);
+ let ac=(tecla.w||tecla.arrowup?1:0)-(tecla.s||tecla.arrowdown?1:0)+bt(7)-bt(6),dir=(tecla.a||tecla.arrowleft?1:0)-(tecla.d||tecla.arrowright?1:0)+(window.__tbDir||0);
  if(gp&&Math.abs(gp.axes[0])>.15)dir=-gp.axes[0];const freio=tecla[' ']||bt(0);if(bt(14)||bt(15))dir=bt(14)-bt(15);window.gpAc=bt(7)-bt(6);
  ac=Math.max(-1,Math.min(1,ac));
  // volante progressivo: gira aos poucos e volta sozinho
@@ -2028,7 +2028,7 @@ function pistaFx(dt,t){pecas();
   if(desliza&&!terra)for(let n=Math.random()<dt*45?2:0;n>0;n--)solta(r.clone().add(V(al()*.5,0,al()*.5)),0x8a8d93,.7,.7,.5,1.8);
   if(v>10&&terra&&Math.random()<dt*12)solta(r,0x4a3824,.1,3);
   if(pocas.visible&&v>5&&lp.some(([x,y,s])=>Math.hypot(r.x-x,r.z-y)<s))for(let i=0;i<3;i++)solta(r,0xbfe0ff,.3,2+Math.random()*2)}
- const ag=carro.userData.int?.userData.ag;if(ag&&ag.length){ag[0].rotation.x=-2.2+Math.min(4.4,v/90*4.4);ag[1].rotation.x=-2.2+(v%18)/18*3+Math.min(1,v/90)}}
+ const ag=carro.userData.int?.userData.ag;if(ag){ag[0].rotation.x=-2.2+Math.min(4.4,v/90*4.4);ag[1].rotation.x=-2.2+(v%18)/18*3+Math.min(1,v/90)}}
 const render2=R.render.bind(R);let ant2=0;
 R.render=(cen,c)=>{if(cen===sc&&c===cam){const a=performance.now();pistaFx(Math.min(.05,(a-ant2)/1000),a/1000);ant2=a}render2(cen,c)};
 
@@ -2055,14 +2055,14 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const U={uFp:{value:V()},uFd:{value:V(1,0,0)},uFi:{value:0},uToon:{value:1}};
 window.LUZ=s=>{const fim='gl_FragColor = vec4( outgoingLight, diffuseColor.a );';
  if(!s.fragmentShader.includes(fim)||!s.vertexShader.includes('#include <project_vertex>'))return;
- if(window.LEVE){Object.assign(s.uniforms,U);s.vertexShader='varying vec3 vWp;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 wp_=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwp_=instanceMatrix*wp_;\n#endif\nvWp=(modelMatrix*wp_).xyz;');s.fragmentShader='varying vec3 vWp;uniform vec3 uFp,uFd;uniform float uFi,uToon;\n'+s.fragmentShader.replace(fim,'vec3 df=vWp-uFp;float dl=length(df);outgoingLight+=(diffuseColor.rgb+.04)*vec3(1.,.92,.72)*smoothstep(.84,.97,dot(df/max(dl,.01),uFd))*clamp(1.-dl/60.,0.,1.)*smoothstep(.3,2.,dl)*uFi*2.4;if(uToon>.5){outgoingLight=floor(outgoingLight*4.+.5)/4.;float l_=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=max(mix(vec3(l_),outgoingLight,1.35),0.);}\n'+fim);return}
+ if(window.LEVE){Object.assign(s.uniforms,U);s.vertexShader='varying vec3 vWp;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 wp_=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwp_=instanceMatrix*wp_;\n#endif\nvWp=(modelMatrix*wp_).xyz;');s.fragmentShader='varying vec3 vWp;uniform vec3 uFp,uFd;uniform float uFi,uToon;\n'+s.fragmentShader.replace(fim,'vec3 df=vWp-uFp;float dl=length(df);outgoingLight+=(diffuseColor.rgb+.04)*vec3(1.,.92,.72)*smoothstep(.84,.97,dot(df/max(dl,.01),uFd))*clamp(1.-dl/60.,0.,1.)*smoothstep(.3,2.,dl)*uFi*2.4;if(uToon>.5){outgoingLight=floor(outgoingLight*4.+.5)/4.;float l_=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=max(mix(vec3(l_),outgoingLight,1.35),0.);if(l_<.2&&length(mod(gl_FragCoord.xy,6.)-3.)<1.5)outgoingLight*=.78;}\n'+fim);return}
  Object.assign(s.uniforms,U);
  s.vertexShader='varying vec3 vWp;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 wp_=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwp_=instanceMatrix*wp_;\n#endif\nvWp=(modelMatrix*wp_).xyz;');
  s.fragmentShader='varying vec3 vWp;uniform vec3 uFp,uFd;uniform float uFi,uToon;\n'+s.fragmentShader.replace(fim,`vec3 df=vWp-uFp;float dl=length(df);
  float facho=smoothstep(.84,.97,dot(df/max(dl,.01),uFd))*clamp(1.-dl/60.,0.,1.)*smoothstep(.3,2.,dl);
  outgoingLight+=(diffuseColor.rgb+.04)*vec3(1.,.92,.72)*facho*uFi*2.4;
  if(uToon>.5){float l=max(dot(outgoingLight,vec3(.3,.59,.11)),.001),b=l<.16?.14:l<.38?.33:l<.66?.6:.92;vec3 q=outgoingLight*(b/l);q=max(mix(vec3(dot(q,vec3(.33))),q,1.4),0.);
-  outgoingLight=q;}
+  if(l<.2&&length(mod(gl_FragCoord.xy,6.)-3.)<1.5)q*=.78;outgoingLight=q;}
  `+fim)};
 T.Material.prototype.onBeforeCompile=window.LUZ;
 sc.traverse(o=>{if(o.material)o.material.needsUpdate=true});
@@ -2085,7 +2085,7 @@ const mat=new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:fals
  fragmentShader:`uniform sampler2D c,d;uniform vec2 px;uniform float n,f;varying vec2 u;
  float L(vec2 o){float z=texture2D(d,u+o*px).x*2.-1.;return 2.*n*f/(f+n-z*(f-n));}
  void main(){vec4 cor=texture2D(c,u);float m=L(vec2(0.)),e=abs(L(vec2(1.4,0.))+L(vec2(-1.4,0.))-2.*m)+abs(L(vec2(0.,1.4))+L(vec2(0.,-1.4))-2.*m);
- float t=smoothstep(.025,.06,e/m)*(1.-smoothstep(90.,200.,m));float lu=clamp(dot(cor.rgb,vec3(.3,.59,.11)),0.,1.);float r=mix(2.3,1.1,lu);float bola=1.-smoothstep(r-.6,r+.4,length(mod(gl_FragCoord.xy,5.)-2.5));cor.rgb*=1.-bola*mix(.28,.13,lu);gl_FragColor=mix(cor,vec4(.04,.02,.06,1.),t);}`});
+ float t=smoothstep(.025,.06,e/m)*(1.-smoothstep(90.,200.,m));gl_FragColor=mix(cor,vec4(.04,.02,.06,1.),t);}`});
 const cena2=new T.Scene(),cam2=new T.OrthographicCamera(-1,1,1,-1,0,1);cena2.add(new T.Mesh(new T.PlaneGeometry(2,2),mat));
 const tam=new T.Vector2();let soma=0,qtd=0,escala=1,antes=0,modoAnt;
 // opção no menu: resolução que abaixa sozinha, ligada ou desligada
@@ -3096,51 +3096,337 @@ const render0=R.render.bind(R);R.render=(cen,c)=>{if(cen!==sc||c!==cam||!carro)r
 {const d=dirigir;dirigir=function(t){try{d(t)}catch(e){console.error(e)}}}
 
 </script>
-<script data-src="simplificado.js">
-// Modo simplificado: menos polígonos nos mapas e nos carros adversários. O carro do jogador não muda.
-(()=>{
-let on=window.SIMPLES=localStorage.getItem('simples')==='1';
-const orig={pneu:formas.pneu,tronco:formas.tronco,copa:formas.copa},pinos={...window.PINOS};
-// pinheiro de dois cones (10 triângulos no lugar de 42 a 110)
-const pino=tom=>{const p=[],n=[],c=[];for(const[r,h,y]of[[1,.62,-.11],[.65,.55,.27]]){const g=new T.ConeGeometry(r,h,5,1,true).translate(0,y,0).toNonIndexed(),a=g.attributes.position,b=g.attributes.normal;
- for(let i=0;i<a.count;i++){p.push(a.getX(i),a.getY(i),a.getZ(i));n.push(0,1,0);const s=tom+(1.15-tom)*Math.max(0,Math.min(1,b.getX(i)*.6+.55));c.push(s,s,s*.92)}}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));return g};
-const leve={pneu:new T.CylinderGeometry(.5,.5,1,6),tronco:new T.CylinderGeometry(.5,.6,1,3,1,true),copa:new T.OctahedronGeometry(1,0)},leves={dia:pino(.55),tarde:pino(.04)};
-function formasDoModo(){Object.assign(formas,on?leve:orig);Object.assign(window.PINOS,on?leves:pinos)}
+<script data-src="mobile.js">
+/* ===== mobile.js (embutido pelo build.js a partir de mobile.js) ===== */
+/* mobile.js — controles touch do APK (ícones/sprites, sem texto nos botões)
+   - Acelerador/freio em formato de pedal (direita), volante à esquerda
+   - Botão de câmera cinza (troca de câmera, mesma tecla V do jogo)
+   - 3 tipos de direção: setas / volante girando na tela / inclinar o celular
+   - Personalização: tamanho, opacidade, espelhar lados e arrastar os botões
+   - Modo leve (window.LEVE) sempre ligado quando o controle mobile está ativo
+   Tudo salvo em localStorage 'tbMob'. Só aparece enquanto dirigindo (#d visível). */
+(() => {
+  const ua = navigator.userAgent || '';
+  const forca = /[?&]mobile=1\b/.test(location.search);
+  const semMob = /[?&]nomobile=1\b/.test(location.search);
+  const ehMobile = !semMob && (forca || window.__TB_APP__ || /Android|iPhone|iPad|Mobile/i.test(ua) ||
+    'ontouchstart' in window || (window.matchMedia && matchMedia('(pointer:coarse)').matches));
+  if (!ehMobile) return;
+  window.LEVE = true; // modo leve sempre ligado no mobile/APK
+  document.body.classList.add('tb-on');
 
-// rodas, esferas e cilindros soltos do cenário: mesma forma com menos lados
-function enxuga(){for(const m of cena.children){const g=m.geometry,q=g?.parameters;if(!m.isMesh||m.isInstancedMesh||!q)continue;let n;
- if(g.type==='TorusGeometry')n=new T.TorusGeometry(q.radius,q.tube,Math.min(4,q.radialSegments),Math.min(12,q.tubularSegments),q.arc);
- else if(g.type==='SphereGeometry')n=new T.SphereGeometry(q.radius,Math.min(8,q.widthSegments),Math.min(6,q.heightSegments),q.phiStart,q.phiLength,q.thetaStart,q.thetaLength);
- else if(g.type==='CylinderGeometry'&&q.radialSegments>8)n=new T.CylinderGeometry(q.radiusTop,q.radiusBottom,q.height,8,1,q.openEnded,q.thetaStart,q.thetaLength);
- if(!n)continue;
- // só troca se a peça não foi girada/movida dentro da própria geometria
- g.computeBoundingBox();n.computeBoundingBox();const a=g.boundingBox,b=n.boundingBox,tol=a.getSize(new T.Vector3()).length()*.08;
- if(a.min.distanceTo(b.min)<tol&&a.max.distanceTo(b.max)<tol){m.geometry=n;g.dispose()}else n.dispose()}}
-const inst0=instancia;instancia=function(){formasDoModo();if(on)enxuga();inst0();if(on)parados()};
-// carros de enfeite do cenário viram o mesmo carro simples
-function parados(){let i=0;for(const g of cena.children){if(g.isMesh||!g.children.length)continue;let carrinho=false;g.traverse(m=>{if(m.userData.k==='lataria')carrinho=true});if(!carrinho)continue;
- g.traverse(m=>m.geometry?.dispose());g.clear();g.add(...simples(cores[i++%cores.length]).children)}}
+  const LS = 'tbMob';
+  let cfg = { volante: 2, tamanho: 1, opacidade: .9, espelho: false, pos: {} };
+  try { Object.assign(cfg, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) {}
+  if (![1, 2, 3].includes(cfg.volante)) cfg.volante = 2;
+  const salva = () => { try { localStorage.setItem(LS, JSON.stringify(cfg)); } catch (e) {} };
 
-// adversário simples: duas caixas, cabine e quatro rodas (uns 200 triângulos)
-const caixa=new T.BoxGeometry(1,1,1),roda=new T.CylinderGeometry(.36,.36,.3,10).rotateX(Math.PI/2),mats={};
-const mat=c=>mats[c]=mats[c]||new T.MeshLambertMaterial({color:c});
-function simples(cor){const g=new T.Group(),peca=(geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(geo,mat(c));m.position.set(x,y,z);m.scale.set(sx,sy,sz);g.add(m);return m};
- peca(caixa,cor,0,.6,0,4.6,.5,1.9);peca(caixa,0x1a2433,-.35,1.08,0,2,.46,1.65);peca(caixa,cor,-.45,1.34,0,1.5,.08,1.68);
- peca(caixa,0xfff3c0,2.31,.66,0,.03,.12,1.6);peca(caixa,0xd01818,-2.31,.68,0,.03,.12,1.6);
- for(const x of[-1.45,1.45])for(const z of[-.9,.9])peca(roda,0x17181b,x,.36,z);return g}
-const cores=['#e01b24','#1268e8','#f6c514','#3ecb1e','#8a22d8'];
-const frota0=frota;frota=function(){if(!on)return frota0();transito.forEach((q,i)=>{q.g.clear();q.g.add(simples(cores[i%cores.length]))})};
-if(typeof modelo==='function'){const modelo0=modelo;modelo=function(cfg){return on?simples(cfg?.cor?.lataria?.a||'#1268e8'):modelo0(cfg)}}
+  // ---------- ícones (sprites SVG, nenhum texto visível) ----------
+  const ico = {
+    camera: '<svg viewBox="0 0 64 64"><rect x="6" y="18" width="52" height="36" rx="7" fill="#e8e8e8"/><rect x="22" y="10" width="20" height="10" rx="3" fill="#cfcfcf"/><circle cx="32" cy="36" r="11" fill="#9a9a9a"/><circle cx="32" cy="36" r="6.5" fill="#5a5a5a"/><circle cx="32" cy="36" r="3" fill="#222"/></svg>',
+    pedalA: '<svg viewBox="0 0 64 96"><rect x="14" y="6" width="36" height="84" rx="9" fill="#2ecc71" stroke="#0d5c33" stroke-width="4"/><path d="M22 26h20M22 42h20M22 58h20M22 74h20" stroke="#0d5c33" stroke-width="5" stroke-linecap="round"/></svg>',
+    pedalF: '<svg viewBox="0 0 64 96"><rect x="10" y="22" width="44" height="68" rx="9" fill="#e01b24" stroke="#6e0d12" stroke-width="4"/><path d="M19 40h26M19 55h26M19 70h26" stroke="#6e0d12" stroke-width="5" stroke-linecap="round"/></svg>',
+    setaE: '<svg viewBox="0 0 64 64"><polygon points="44,10 16,32 44,54" fill="#fff"/></svg>',
+    setaD: '<svg viewBox="0 0 64 64"><polygon points="20,10 48,32 20,54" fill="#fff"/></svg>',
+    volante: '<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#22222c" stroke-width="13"/><circle cx="60" cy="60" r="52" fill="none" stroke="#45475a" stroke-width="5"/><rect x="52" y="52" width="16" height="58" rx="7" fill="#33334a"/><rect x="12" y="52" width="48" height="15" rx="7" fill="#33334a"/><rect x="60" y="52" width="48" height="15" rx="7" fill="#33334a"/><circle cx="60" cy="60" r="14" fill="#c9744e" stroke="#22222c" stroke-width="4"/></svg>',
+    inclinar: '<svg viewBox="0 0 64 64"><rect x="18" y="6" width="28" height="52" rx="6" fill="#4aa3ee" stroke="#144a7a" stroke-width="4" transform="rotate(24 32 32)"/><circle cx="32" cy="50" r="3" fill="#fff" transform="rotate(24 32 32)"/><path d="M8 18a26 26 0 0 1 10-8M56 18a26 26 0 0 0-10-8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>',
+    nitro: '<svg viewBox="0 0 64 64"><path d="M36 4c3 12 18 18 18 34a18 18 0 0 1-36 0c0-10 6-15 10-21 1 5 3 7 6 9-1-8 0-15 2-22z" fill="#ff8a1e" stroke="#a34d00" stroke-width="3"/><path d="M32 34c2 6 8 8 8 14a8 8 0 0 1-16 0c0-5 3-8 5-11 1 3 2 4 3 5 0-3 0-6 0-8z" fill="#ffd23e"/></svg>',
+    drift: '<svg viewBox="0 0 64 64"><path d="M52 32a20 20 0 1 1-6-14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><polygon points="40,4 56,12 42,24" fill="#fff"/></svg>',
+    pausa: '<svg viewBox="0 0 64 64"><rect x="14" y="10" width="13" height="44" rx="4" fill="#fff"/><rect x="37" y="10" width="13" height="44" rx="4" fill="#fff"/></svg>',
+    casa: '<svg viewBox="0 0 64 64"><path d="M32 8L8 30h8v24h14V38h4v16h14V30h8z" fill="#fff"/></svg>',
+    gear: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="17" fill="none" stroke="#eef" stroke-width="11" stroke-dasharray="9 6.5"/><circle cx="32" cy="32" r="12" fill="#eef"/><circle cx="32" cy="32" r="6" fill="#24204a"/></svg>',
+    mover: '<svg viewBox="0 0 64 64"><path d="M32 6v52M6 32h52M32 6l-9 10M32 6l9 10M32 58l-9-10M32 58l9-10M6 32l10-9M6 32l10 9M58 32l-10-9M58 32l-10 9" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    espelho: '<svg viewBox="0 0 64 64"><rect x="6" y="14" width="22" height="36" rx="5" fill="#4aa3ee"/><rect x="36" y="14" width="22" height="36" rx="5" fill="#2ecc71"/><path d="M28 32h8M32 27l5 5-5 5" stroke="#fff" stroke-width="4" fill="none"/></svg>',
+    reset: '<svg viewBox="0 0 64 64"><path d="M12 32a20 20 0 1 0 6-14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><polygon points="24,4 8,12 22,24" fill="#fff"/></svg>'
+  };
 
-const botoes=[];
-const nome=()=>botoes.forEach(b=>b.textContent='Modo simplificado: '+(on?'ligado':'desligado'));
-for(const pai of[$('m1'),menuP]){const b=document.createElement('button');b.onclick=()=>{on=window.SIMPLES=!on;localStorage.setItem('simples',on?'1':'0');nome();b.blur();
- // no menu o mapa já é refeito; durante a corrida vale na próxima
- montado='';if(!dirigindo)monta(atual)};pai.appendChild(b);botoes.push(b)}
-nome();
-if(on){montado='';monta(atual)}
+  const CSS = `
+#tbMob{position:fixed;inset:0;z-index:60;pointer-events:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#tbMob *{box-sizing:border-box}
+body.tb-on .pd{display:none!important}
+.tb-b{position:absolute;pointer-events:auto;touch-action:none;border:2px solid #fff3;border-radius:50%;background:#14102acc;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;overflow:hidden}
+.tb-b svg{width:78%;height:78%;pointer-events:none}
+.tb-b.ativo{background:#ff2e88cc!important;border-color:#fff}
+#tbPedais{position:absolute;pointer-events:none;display:flex;align-items:flex-end;gap:14px}
+#tbPedais .tb-b{position:relative;border-radius:16px}
+#tbAcel{width:calc(74px*var(--tbT));height:calc(118px*var(--tbT))}
+#tbFreio{width:calc(66px*var(--tbT));height:calc(92px*var(--tbT))}
+#tbCam{width:calc(60px*var(--tbT));height:calc(60px*var(--tbT));background:linear-gradient(#bdbdbd,#7d7d7d);border-color:#0006}
+#tbNitro,#tbDrift{width:calc(58px*var(--tbT));height:calc(58px*var(--tbT))}
+#tbGear{width:44px;height:44px;opacity:.75}
+#tbPausa,#tbSair{width:calc(56px*var(--tbT));height:calc(56px*var(--tbT))}
+#tbSetas{position:absolute;display:flex;gap:12px;pointer-events:none}
+#tbSetas .tb-b{position:relative;width:calc(72px*var(--tbT));height:calc(72px*var(--tbT))}
+#tbVolante{position:absolute;width:calc(168px*var(--tbT));height:calc(168px*var(--tbT));border-radius:50%;pointer-events:auto;touch-action:none}
+#tbVolante svg{width:100%;height:100%;pointer-events:none}
+#tbIncl{position:absolute;width:calc(150px*var(--tbT));height:calc(54px*var(--tbT));border-radius:14px;pointer-events:none;background:#14102ab3;border:2px solid #fff3;display:flex;align-items:center;justify-content:center}
+#tbIncl .bolha{width:22px;height:22px;border-radius:50%;background:#ff2e88;border:2px solid #fff}
+#tbPainel[hidden]{display:none!important}
+#tbPainel{position:absolute;left:10px;top:64px;pointer-events:auto;background:#12102ae8;border:2px solid #ff2e88;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:10px;align-items:center}
+#tbPainel .linha{display:flex;gap:8px;align-items:center;justify-content:center}
+#tbPainel .tb-b{position:relative;width:52px;height:52px}
+#tbPainel .tb-b.sel{background:#ff2e88}
+#tbPainel input[type=range]{width:150px;accent-color:#ff2e88}
+#tbMob.edit .tb-b{outline:2px dashed #ffd23e;outline-offset:2px}
+#tbMob.edit #tbVolante{outline:2px dashed #ffd23e;outline-offset:3px}
+`;
+  const st = document.createElement('style');
+  st.textContent = CSS;
+  document.head.appendChild(st);
+
+  const raiz = document.createElement('div');
+  raiz.id = 'tbMob';
+  raiz.style.setProperty('--tbT', cfg.tamanho);
+  raiz.style.opacity = cfg.opacidade;
+  raiz.innerHTML = `
+    <div id="tbSetas"><button type="button" class="tb-b" id="tbEsq" aria-label="Esquerda">${ico.setaE}</button><button type="button" class="tb-b" id="tbDir" aria-label="Direita">${ico.setaD}</button></div>
+    <div id="tbVolante" aria-label="Volante">${ico.volante}</div>
+    <div id="tbIncl"><div class="bolha" id="tbBolha"></div></div>
+    <div id="tbPedais"><button type="button" class="tb-b" id="tbDrift" aria-label="Drift">${ico.drift}</button><button type="button" class="tb-b" id="tbFreio" aria-label="Freio">${ico.pedalF}</button><button type="button" class="tb-b" id="tbAcel" aria-label="Acelerador">${ico.pedalA}</button></div>
+    <button type="button" class="tb-b" id="tbNitro" aria-label="Nitro">${ico.nitro}</button>
+    <button type="button" class="tb-b" id="tbCam" aria-label="Trocar câmera">${ico.camera}</button>
+    <button type="button" class="tb-b" id="tbPausa" aria-label="Pausar">${ico.pausa}</button>
+    <button type="button" class="tb-b" id="tbSair" aria-label="Voltar à garagem">${ico.casa}</button>
+    <button type="button" class="tb-b" id="tbGear" aria-label="Personalizar botões">${ico.gear}</button>
+    <div id="tbPainel" hidden>
+      <div class="linha">
+        <button type="button" class="tb-b" data-vol="1" aria-label="Volante com setas">${ico.setaD}</button>
+        <button type="button" class="tb-b" data-vol="2" aria-label="Volante giratório">${ico.volante}</button>
+        <button type="button" class="tb-b" data-vol="3" aria-label="Inclinar o celular">${ico.inclinar}</button>
+      </div>
+      <div class="linha"><input type="range" id="tbTam" min="70" max="150" step="5" aria-label="Tamanho dos botões"></div>
+      <div class="linha"><input type="range" id="tbOpa" min="30" max="100" step="5" aria-label="Opacidade dos botões"></div>
+      <div class="linha">
+        <button type="button" class="tb-b" id="tbMover" aria-label="Arrastar botões">${ico.mover}</button>
+        <button type="button" class="tb-b" id="tbEsp" aria-label="Espelhar lados">${ico.espelho}</button>
+        <button type="button" class="tb-b" id="tbReset" aria-label="Restaurar posições">${ico.reset}</button>
+      </div>
+    </div>`;
+  document.body.appendChild(raiz);
+  const $ = (s) => raiz.querySelector(s);
+  const el = {
+    setas: $('#tbSetas'), esq: $('#tbEsq'), dir: $('#tbDir'), volante: $('#tbVolante'),
+    incl: $('#tbIncl'), bolha: $('#tbBolha'), pedais: $('#tbPedais'), acel: $('#tbAcel'),
+    freio: $('#tbFreio'), drift: $('#tbDrift'), nitro: $('#tbNitro'), cam: $('#tbCam'),
+    gear: $('#tbGear'), painel: $('#tbPainel'), pausa: $('#tbPausa'), sairB: $('#tbSair')
+  };
+
+  // esconde o botão de câmera antigo do jogo (o nosso cinza substitui)
+  document.querySelectorAll('button').forEach(b => { if (b.textContent.includes('(V)') || b.textContent.trim() === '⏸' || b.getAttribute('aria-label') === 'Pausa') b.style.display = 'none'; });
+
+  // ---------- posições padrão / espelho / personalizadas ----------
+  const ids = { acel: el.acel, freio: el.freio, drift: el.drift, nitro: el.nitro, cam: el.cam, setas: el.setas, volante: el.volante, incl: el.incl, pedais: el.pedais, pausa: el.pausa, sairB: el.sairB };
+  function layout() {
+    const e = cfg.espelho;
+    const pad = 'calc(14px + env(safe-area-inset-bottom))';
+    el.pedais.style.cssText = `right:${e ? 'auto' : '12px'};left:${e ? '12px' : 'auto'};bottom:${pad};flex-direction:${e ? 'row-reverse' : 'row'}`;
+    el.setas.style.cssText = `left:${e ? 'auto' : '12px'};right:${e ? '12px' : 'auto'};bottom:${pad}`;
+    el.volante.style.cssText = `left:${e ? 'auto' : '18px'};right:${e ? '18px' : 'auto'};bottom:${pad}`;
+    el.incl.style.cssText = `left:${e ? 'auto' : '26px'};right:${e ? '26px' : 'auto'};bottom:calc(84px + env(safe-area-inset-bottom))`;
+    el.cam.style.cssText = `right:${e ? 'auto' : '12px'};left:${e ? '12px' : 'auto'};top:36%`;
+    el.nitro.style.cssText = `right:${e ? 'auto' : 'calc(104px*var(--tbT))'};left:${e ? 'calc(104px*var(--tbT))' : 'auto'};bottom:calc(150px*var(--tbT) + env(safe-area-inset-bottom))`;
+    el.gear.style.cssText = 'left:10px;top:calc(150px + env(safe-area-inset-top))';
+    el.pausa.style.cssText = `right:${e ? 'auto' : '12px'};left:${e ? '12px' : 'auto'};top:calc(10px + env(safe-area-inset-top))`;
+    el.sairB.style.cssText = `right:${e ? 'auto' : 'calc(76px*var(--tbT))'};left:${e ? 'calc(76px*var(--tbT))' : 'auto'};top:calc(10px + env(safe-area-inset-top))`;
+    // posições arrastadas têm prioridade
+    for (const k in cfg.pos || {}) {
+      const n = ids[k], p = cfg.pos[k];
+      if (!n || !p) continue;
+      n.style.left = p.x + 'px'; n.style.top = p.y + 'px';
+      n.style.right = 'auto'; n.style.bottom = 'auto';
+    }
+    if (cfg.pos && cfg.pos.pedais) { el.acel.style.position = ''; el.freio.style.position = ''; el.drift.style.position = ''; }
+  }
+
+  // ---------- tipo de volante ----------
+  function aplicaVolante() {
+    el.setas.style.display = cfg.volante === 1 ? 'flex' : 'none';
+    el.volante.style.display = cfg.volante === 2 ? 'block' : 'none';
+    el.incl.style.display = cfg.volante === 3 ? 'flex' : 'none';
+    raiz.querySelectorAll('[data-vol]').forEach(b => b.classList.toggle('sel', +b.dataset.vol === cfg.volante));
+    if (cfg.volante !== 2) { window.__tbDir = 0; el.volante.firstElementChild.style.transform = ''; }
+    if (cfg.volante !== 3) { window.__tbDir = 0; el.bolha.style.transform = ''; }
+  }
+
+  // ---------- segurar botão = tecla do jogo ----------
+  let editando = false;
+  const arrastando = new Map();
+  function comecaArraste(ev, alvo, chave) {
+    const r = alvo.getBoundingClientRect();
+    arrastando.set(ev.pointerId, { chave, alvo, dx: ev.clientX - r.left, dy: ev.clientY - r.top });
+    alvo.setPointerCapture(ev.pointerId);
+    ev.preventDefault();
+  }
+  function segura(botao, chaveTecla, chavePos) {
+    botao.addEventListener('pointerdown', ev => {
+      if (editando) return comecaArraste(ev, botao, chavePos);
+      ev.preventDefault();
+      try { botao.setPointerCapture(ev.pointerId); } catch (e) {}
+      if (typeof tecla !== 'undefined') tecla[chaveTecla] = 1;
+      botao.classList.add('ativo');
+    });
+    const solta = () => {
+      if (typeof tecla !== 'undefined') tecla[chaveTecla] = 0;
+      botao.classList.remove('ativo');
+    };
+    botao.addEventListener('pointerup', solta);
+    botao.addEventListener('pointercancel', solta);
+    botao.addEventListener('lostpointercapture', solta);
+  }
+  segura(el.acel, 'w', 'acel');
+  segura(el.freio, 's', 'freio');
+  segura(el.drift, ' ', 'drift');
+  segura(el.nitro, 'shift', 'nitro');
+  segura(el.esq, 'a', 'setas');
+  segura(el.dir, 'd', 'setas');
+
+  // arrastar no modo edição (qualquer botão/contêiner)
+  raiz.addEventListener('pointermove', ev => {
+    const a = arrastando.get(ev.pointerId);
+    if (!a) return;
+    const x = Math.max(0, Math.min(innerWidth - 30, ev.clientX - a.dx));
+    const y = Math.max(0, Math.min(innerHeight - 30, ev.clientY - a.dy));
+    a.alvo.style.left = x + 'px'; a.alvo.style.top = y + 'px';
+    a.alvo.style.right = 'auto'; a.alvo.style.bottom = 'auto';
+    cfg.pos[a.chave] = { x: Math.round(x), y: Math.round(y) };
+  });
+  const fimArraste = ev => { if (arrastando.delete(ev.pointerId)) salva(); };
+  raiz.addEventListener('pointerup', fimArraste);
+  raiz.addEventListener('pointercancel', fimArraste);
+  // contêineres arrastáveis no modo edição
+  [['setas', el.setas], ['pedais', el.pedais]].forEach(([k, n]) => {
+    n.addEventListener('pointerdown', ev => { if (editando && ev.target === n) comecaArraste(ev, n, k); });
+  });
+
+  // ---------- pause e garagem (ícones): chamam os botões originais ----------
+  function clicaOriginal(id) { const b = document.getElementById(id) || document.querySelector('button[aria-label="Pausar"],button[aria-label="Pausa"]'); if (b) b.click(); }
+  el.pausa.addEventListener('pointerdown', ev => {
+    if (editando) return comecaArraste(ev, el.pausa, 'pausa');
+    ev.preventDefault();
+    clicaOriginal('bP');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+  });
+  el.sairB.addEventListener('pointerdown', ev => {
+    if (editando) return comecaArraste(ev, el.sairB, 'sairB');
+    ev.preventDefault();
+    clicaOriginal('sair');
+  });
+
+  // ---------- câmera (cinza, sem texto): dispara a mesma tecla V ----------
+  el.cam.addEventListener('pointerdown', ev => {
+    if (editando) return comecaArraste(ev, el.cam, 'cam');
+    ev.preventDefault();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'v', code: 'KeyV', bubbles: true }));
+    el.cam.classList.add('ativo');
+    setTimeout(() => el.cam.classList.remove('ativo'), 180);
+  });
+
+  // ---------- volante giratório ----------
+  const svgVol = el.volante.firstElementChild;
+  let girando = null;
+  el.volante.addEventListener('pointerdown', ev => {
+    if (editando) return comecaArraste(ev, el.volante, 'volante');
+    ev.preventDefault();
+    try { el.volante.setPointerCapture(ev.pointerId); } catch (e) {}
+    girando = ev.pointerId;
+    gira(ev);
+  });
+  function gira(ev) {
+    const r = el.volante.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    let ang = Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI + 90; // 0 = topo
+    if (ang > 180) ang -= 360;
+    const lim = Math.max(-120, Math.min(120, ang));
+    svgVol.style.transform = `rotate(${lim}deg)`;
+    const v = lim / 120;
+    window.__tbDir = Math.abs(v) < .07 ? 0 : -v; // horário = direita (dir<0), igual ao jogo
+    el.bolha.style.transform = '';
+  }
+  const soltaVolante = ev => {
+    if (girando === null || ev.pointerId !== girando) return;
+    girando = null;
+    window.__tbDir = 0;
+    svgVol.style.transform = '';
+  };
+  el.volante.addEventListener('pointermove', ev => { if (ev.pointerId === girando) gira(ev); });
+  el.volante.addEventListener('pointerup', soltaVolante);
+  el.volante.addEventListener('pointercancel', soltaVolante);
+
+  // ---------- inclinar o celular ----------
+  let sensorLigado = false;
+  function ligaSensor() {
+    if (sensorLigado) return;
+    const ligar = () => {
+      sensorLigado = true;
+      addEventListener('deviceorientation', ev => {
+        if (cfg.volante !== 3) return;
+        const paisagem = Math.abs((screen.orientation && screen.orientation.angle) || window.orientation || 0) === 90;
+        let v = paisagem ? (ev.beta || 0) : (ev.gamma || 0);
+        if (paisagem) v -= 45; // neutro aproximado em paisagem
+        const n = Math.max(-1, Math.min(1, v / 24));
+        window.__tbDir = Math.abs(n) < .1 ? 0 : -n; // inclinar p/ direita = direita
+        el.bolha.style.transform = `translateX(${n * 52}px)`;
+      });
+    };
+    if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) {
+      DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') ligar(); }).catch(() => {});
+    } else ligar();
+  }
+
+  // ---------- painel de personalização ----------
+  el.gear.addEventListener('click', ev => {
+    ev.stopPropagation();
+    el.painel.hidden = !el.painel.hidden;
+    el.gear.classList.toggle('ativo', !el.painel.hidden);
+  });
+  raiz.querySelectorAll('[data-vol]').forEach(b => b.addEventListener('click', () => {
+    cfg.volante = +b.dataset.vol;
+    salva(); aplicaVolante();
+    if (cfg.volante === 3) ligaSensor();
+  }));
+  const tam = $('#tbTam'), opa = $('#tbOpa');
+  tam.value = Math.round((cfg.tamanho || 1) * 100);
+  opa.value = Math.round((cfg.opacidade || .9) * 100);
+  tam.addEventListener('input', () => {
+    cfg.tamanho = tam.value / 100;
+    raiz.style.setProperty('--tbT', cfg.tamanho);
+    salva();
+  });
+  opa.addEventListener('input', () => {
+    cfg.opacidade = opa.value / 100;
+    raiz.style.opacity = cfg.opacidade;
+    salva();
+  });
+  $('#tbMover').addEventListener('click', ev => {
+    editando = !editando;
+    raiz.classList.toggle('edit', editando);
+    ev.currentTarget.classList.toggle('sel', editando);
+    if (!editando) salva();
+  });
+  $('#tbEsp').addEventListener('click', () => { cfg.espelho = !cfg.espelho; salva(); layout(); });
+  $('#tbReset').addEventListener('click', () => { cfg.pos = {}; salva(); layout(); });
+
+  raiz.addEventListener('contextmenu', ev => ev.preventDefault());
+
+  // ---------- mostra só dirigindo ----------
+  function visivel() {
+    const d = document.getElementById('d');
+    const pausadoAgora = typeof pausado !== 'undefined' && pausado;
+    const on = !!d && !d.hidden && !pausadoAgora;
+    raiz.style.display = on ? 'block' : 'none';
+    if (!on) {
+      window.__tbDir = 0;
+      if (typeof tecla !== 'undefined') { tecla.w = tecla.s = tecla.a = tecla.d = tecla[' '] = tecla.shift = 0; }
+    }
+  }
+  layout();
+  aplicaVolante();
+  visivel();
+  setInterval(visivel, 250);
+  addEventListener('resize', layout);
+  window.__tbMobCfg = cfg;
 })();
+
 </script>
 
 <!-- dados embutidos: músicas e sons (lidos sob demanda pelo jogo) -->
